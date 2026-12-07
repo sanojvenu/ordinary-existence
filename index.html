@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ordinary existence. — a journal of people, passing thoughts and ordinary days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5EDE3;--surface:#FBF6EF;--ink:#2B1B1E;--mute:#7B6A66;--line:#DCCFC2;--wine:#6E1F36;--wine2:#4B1326;--accent:#6E1F36;--blush:#E8D0C8;--sand:#D8C6B0;--night:#211819;
+--serif:"Fraunces",Georgia,"Times New Roman",serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171011;--surface:#221819;--ink:#F2E8DD;--mute:#B3A19B;--line:#3A2C2D;--accent:#E3A1B3;--blush:#3A2429;--sand:#3B3026;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171011;--surface:#221819;--ink:#F2E8DD;--mute:#B3A19B;--line:#3A2C2D;--accent:#E3A1B3;--blush:#3A2429;--sand:#3B3026;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 84px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0;letter-spacing:-.015em}
+em{font-style:italic}
+
+/* nav */
+nav{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(960px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 10px 9px 22px;border-radius:999px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
+.logo{font:400 1.35rem/1 var(--serif);letter-spacing:-.02em}.logo i{color:var(--accent);font-style:normal}
+.links{display:flex;gap:26px;font-size:.9rem;font-weight:500}
+.links a{padding:6px 0;border-bottom:1px solid transparent;transition:border-color .2s}.links a:hover{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--wine);color:#fff;font:600 .9rem var(--sans);padding:12px 22px;border-radius:999px;border:0;cursor:pointer;transition:background .2s,transform .2s}
+.btn:hover{background:var(--wine2)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}.btn.ghost:hover{background:rgba(255,255,255,.1)}
+nav .btn{padding:10px 18px}
+
+/* hero */
+.hero{padding-top:calc(110px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,72px);align-items:center;min-height:min(820px,100vh)}
+.hero h1{font-size:clamp(2.6rem,6.2vw,5.4rem);font-weight:350;font-variation-settings:"opsz" 144}
+.hero h1 em{color:var(--accent)}
+.hero p.sub{max-width:34ch;margin:28px 0 34px;color:var(--mute);font-size:1.05rem}
+.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.cta a.t{font-weight:500;border-bottom:1px solid var(--accent);padding-bottom:2px}
+.arch{position:relative;aspect-ratio:4/5.3;border-radius:999px 999px 28px 28px;overflow:hidden;background:#E9D0C2;box-shadow:0 30px 60px -30px rgba(75,19,38,.45)}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+.chip{position:absolute;left:-18px;bottom:36px;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 18px;max-width:230px;box-shadow:0 16px 40px -20px rgba(0,0,0,.4)}
+.chip small{display:block;color:var(--mute);font-size:.78rem;margin-bottom:4px}
+.chip b{font:400 1.05rem/1.25 var(--serif)}
+.beam{animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(26px)}}
+.load>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}.load>*:nth-child(2){animation-delay:.12s}.load>*:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+
+/* marquee */
+.marq{overflow:hidden;border-block:1px solid var(--line);padding:16px 0;margin-top:20px;font:italic 300 1.35rem var(--serif);color:var(--mute);white-space:nowrap}
+.marq div{display:inline-flex;gap:44px;padding-right:44px;animation:slide 38s linear infinite}
+.marq span::after{content:"✦";margin-left:44px;color:var(--accent);font-style:normal;font-size:.7em}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+section{padding:clamp(64px,9vw,120px) 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:40px;flex-wrap:wrap}
+.head h2{font-size:clamp(2rem,4.2vw,3.4rem);max-width:16ch}
+.head a{font-weight:500;color:var(--accent);border-bottom:1px solid currentColor}
+
+/* latest */
+.feature{display:grid;grid-template-columns:1.25fr 1fr;border-radius:32px;overflow:hidden;background:var(--wine2);color:#F7EBE2}
+.feature .pic{min-height:420px;position:relative;background:linear-gradient(160deg,#C9A89A,#7C3A4A 70%)}
+.feature .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.feature .txt{padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:20px}
+.pill{align-self:flex-start;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;font-size:.82rem}
+.feature h3{font-size:clamp(2rem,3.6vw,3rem)}
+.feature p{margin:0;color:#E6D2C8;max-width:40ch}
+.meta{font-size:.88rem;color:#CDB3AA}
+.btn.light{background:#F7EBE2;color:var(--wine2);align-self:flex-start}.btn.light:hover{background:#fff}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.mini a{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);transition:border-color .2s}
+.mini a:hover{border-color:var(--accent)}
+.mini .th{aspect-ratio:1;border-radius:14px}
+.mini small{color:var(--accent);font-weight:600;font-size:.78rem}
+.mini b{display:block;font:400 1.1rem/1.25 var(--serif);margin-top:2px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(190px,auto);gap:16px}
+.tile{position:relative;overflow:hidden;border-radius:28px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;isolation:isolate;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.tile:hover{transform:translateY(-4px)}
+.tile::before{content:"";position:absolute;z-index:-1;width:62%;aspect-ratio:1;border-radius:50%;right:-14%;top:-18%;background:currentColor;opacity:.09}
+.tile h3{font-size:clamp(1.5rem,2.3vw,2.1rem)}
+.tile .what{font-size:.92rem;opacity:.78}
+.tile .tag{font:italic 300 1.02rem var(--serif);opacity:.95;max-width:26ch}
+.tile .go{position:absolute;top:22px;right:22px;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;opacity:.8;transition:background .2s,color .2s,opacity .2s}
+.tile:hover .go{background:currentColor;opacity:1}.tile:hover .go svg{stroke:var(--tilebg,#fff)}
+.go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.t1{grid-column:1/6;grid-row:1/3;background:var(--wine);color:#F7EBE2;--tilebg:var(--wine)}
+.t2{grid-column:6/10;background:var(--blush);color:#4B1326;--tilebg:var(--blush)}
+.t3{grid-column:10/13;grid-row:1/3;background:var(--sand);color:#33211E;--tilebg:var(--sand)}
+.t4{grid-column:6/10;background:var(--surface);color:var(--ink);border:1px solid var(--line);--tilebg:var(--surface)}
+.t5{grid-column:1/5;background:var(--surface);color:var(--ink);border:1px solid var(--line);--tilebg:var(--surface)}
+.t6{grid-column:5/9;grid-row:3/5;background:var(--night);color:#F2E8DD;--tilebg:var(--night)}
+.t7{grid-column:9/13;grid-row:3/5;background:var(--blush);color:#4B1326;--tilebg:var(--blush)}
+.t8{grid-column:1/5;background:var(--wine2);color:#F7EBE2;--tilebg:var(--wine2)}
+.t1 h3,.t6 h3,.t7 h3{font-size:clamp(1.9rem,3.2vw,2.8rem)}
+
+/* thought */
+.thought{background:var(--night);color:#F2E8DD;border-radius:40px;margin:0 clamp(10px,2vw,24px);padding:clamp(56px,9vw,110px) 0;text-align:center;position:relative;overflow:hidden}
+.thought::before{content:"";position:absolute;inset:auto -10% -40% -10%;height:80%;background:radial-gradient(ellipse at 50% 100%,rgba(176,70,100,.35),transparent 65%)}
+.thought .wrap{position:relative}
+.thought small{color:#C9A9A3;font-size:.9rem}
+.thought blockquote{margin:22px auto 34px;max-width:21ch;font:italic 300 clamp(2rem,5vw,4.2rem)/1.15 var(--serif);transition:opacity .3s}
+.thought .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.thought .btn{color:#F2E8DD}
+.toast{min-height:1.4em;margin-top:16px;font-size:.88rem;color:#C9A9A3}
+
+/* close */
+.close{padding-bottom:40px}
+.close h2{font-size:clamp(2.2rem,5vw,4.4rem);max-width:15ch}
+.close .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,80px);align-items:end}
+.close p{color:var(--mute);margin:18px 0 0;max-width:38ch}
+.sub-form{display:flex;gap:8px;padding:8px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.sub-form input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;padding:0 16px;outline:0}
+.sub-form:focus-within{border-color:var(--accent)}
+.fine{margin-top:12px;font-size:.88rem;color:var(--mute);min-height:1.4em}
+footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:64px;padding:26px 0 36px;font-size:.9rem;color:var(--mute)}
+footer nav{all:unset;display:flex;gap:22px}
+
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;padding-top:100px;min-height:0}.arch{max-width:420px;width:100%;justify-self:center}.chip{left:8px}
+ .feature,.close .grid{grid-template-columns:1fr}.feature .pic{min-height:260px}
+ .mini{grid-template-columns:1fr}
+ .bento{grid-template-columns:repeat(2,1fr)}
+ .tile{grid-column:auto!important;grid-row:auto!important;min-height:210px}.t1,.t6{grid-column:1/-1!important}
+}
+@media (max-width:640px){.links{display:none}nav{padding-left:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="logo" href="#top">ordinary existence<i>.</i></a>
+  <div class="links"><a href="#journal">The Journal</a><a href="#index">The Index</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <a class="btn" href="#contact">Subscribe</a>
+</nav>
+
+<main id="top">
+<div class="wrap hero load">
+  <div>
+    <h1>A journal of people, passing thoughts, ordinary days and the <em>extraordinary things hidden inside them.</em></h1>
+    <p class="sub">Notes on being human, making sense of life, and occasionally making a mess of both.</p>
+    <div class="cta"><a class="btn" href="#journal">Read the latest story</a><a class="t" href="#index">Browse the index</a></div>
+  </div>
+  <div style="position:relative">
+    <div class="arch" role="img" aria-label="Illustration of morning light through a window onto a table with a cup and flowers">
+      <svg viewBox="0 0 480 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E3D3"/><stop offset="1" stop-color="#D9A89B"/></linearGradient>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6E8" stop-opacity="0"/></linearGradient>
+          <linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+        </defs>
+        <rect width="480" height="640" fill="url(#w)"/>
+        <g class="beam"><polygon points="40,230 170,200 420,520 250,560" fill="url(#g)" opacity=".7"/><polygon points="190,180 300,160 480,420 360,470" fill="url(#g)" opacity=".5"/></g>
+        <rect x="270" y="90" width="190" height="270" rx="4" fill="#3A1B22"/>
+        <rect x="280" y="100" width="82" height="122" fill="#F9E6D2"/><rect x="368" y="100" width="82" height="122" fill="#F3D5BC"/>
+        <rect x="280" y="228" width="82" height="122" fill="#F3D5BC"/><rect x="368" y="228" width="82" height="122" fill="#EBC4A8"/>
+        <path d="M250 70c40 40 20 150 50 250-30 6-70 8-110 0 20-80 40-170 60-250z" fill="url(#c)"/>
+        <rect x="0" y="470" width="480" height="30" fill="#5A2A33"/><rect x="0" y="500" width="480" height="140" fill="#3A1B22"/>
+        <g stroke="#6E1F36" stroke-width="2" fill="none"><path d="M360 470c-8-40-14-70-34-100M366 470c4-40 22-70 40-96M362 470c0-50 4-84-4-120"/></g>
+        <g fill="#FFF3E6"><circle cx="326" cy="368" r="6"/><circle cx="406" cy="372" r="6"/><circle cx="358" cy="348" r="6"/><circle cx="342" cy="392" r="5"/><circle cx="384" cy="398" r="5"/></g>
+        <path d="M335 450h56l-6 20h-44z" fill="#fff" opacity=".4"/>
+        <path d="M160 440h64v32a10 10 0 0 1-10 10h-44a10 10 0 0 1-10-10z" fill="#F4E8DC"/><path d="M224 452c20 0 20 22 0 22" stroke="#F4E8DC" stroke-width="5" fill="none"/>
+        <rect x="70" y="468" width="110" height="8" fill="#D8C6B0"/><rect x="78" y="460" width="96" height="8" fill="#B9906F"/>
+      </svg>
+    </div>
+    <div class="chip"><small>New this week · 6 min read</small><b>The Day Heaven Came Down Four Floors</b></div>
+  </div>
+</div>
+
+<div class="marq" aria-hidden="true"><div>
+  <span>The Unsaid</span><span>Little Epiphanies</span><span>The Cast of Ordinary Days</span><span>Borrowed Words</span><span>Field Notes</span><span>The Mind’s Attic</span><span>The Bigger Picture</span><span>The Art of Becoming</span>
+  <span>The Unsaid</span><span>Little Epiphanies</span><span>The Cast of Ordinary Days</span><span>Borrowed Words</span><span>Field Notes</span><span>The Mind’s Attic</span><span>The Bigger Picture</span><span>The Art of Becoming</span>
+</div></div>
+
+<section id="journal"><div class="wrap">
+  <div class="head"><h2>Start with the writing.</h2><a href="#index">All stories</a></div>
+  <article class="feature">
+    <div class="pic" role="img" aria-label="Shuttered window with washing on a line">
+      <svg viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="600" height="460" fill="#B98F86" opacity=".35"/>
+        <rect x="170" y="70" width="190" height="270" fill="#2B1217"/><rect x="182" y="82" width="80" height="246" fill="#6E3A44"/><rect x="268" y="82" width="80" height="246" fill="#6E3A44"/>
+        <g stroke="#4B1326" stroke-width="3"><path d="M182 110h80M182 140h80M182 170h80M182 200h80M182 230h80M182 260h80M182 290h80M268 110h80M268 140h80M268 170h80M268 200h80M268 230h80M268 260h80M268 290h80"/></g>
+        <path d="M0 330Q260 360 600 300" stroke="#F3DCCB" stroke-width="2" fill="none"/>
+        <path d="M200 345l50-6 4 62-54 6zM268 340l46-6 6 54-50 8z" fill="#F7EBE2" opacity=".92"/>
+        <polygon points="420,0 600,0 600,460 330,460" fill="#fff" opacity=".07"/>
+      </svg>
+    </div>
+    <div class="txt">
+      <span class="pill">Latest from the journal</span>
+      <h3>The Day Heaven Came Down Four Floors</h3>
+      <p>It was an ordinary Tuesday, the kind that usually passes without a memory. Until, quite unexpectedly, something like grace showed up at my doorstep.</p>
+      <div class="meta">Little Epiphanies · Dec 6, 2026 · 6 min read</div>
+      <a class="btn light" href="#journal">Read the story</a>
+    </div>
+  </article>
+  <div class="mini">
+    <a href="#index"><div class="th" style="background:linear-gradient(135deg,#E8D0C8,#B97C86)"></div><div><small>The Unsaid</small><b>Things I meant to say at the door</b></div></a>
+    <a href="#index"><div class="th" style="background:linear-gradient(135deg,#D8C6B0,#8F7556)"></div><div><small>The Cast of Ordinary Days</small><b>The neighbour who waters everyone’s plants</b></div></a>
+    <a href="#index"><div class="th" style="background:linear-gradient(135deg,#6E1F36,#2B1217)"></div><div><small>Field Notes</small><b>Why I keep every old train ticket</b></div></a>
+  </div>
+</div></section>
+
+<section id="index" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Eight ways of looking at life.</h2><a href="#index">Open the full index</a></div>
+  <div class="bento">
+    <a class="tile t1" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>The Unsaid</h3><span class="tag">The things that found their way into words.</span><span class="what">Poems, fragments and unfinished feelings.</span></a>
+    <a class="tile t2" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>Little Epiphanies</h3><span class="what">Short stories and small discoveries. Small stories, larger meanings.</span></a>
+    <a class="tile t3" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>The Cast of Ordinary Days</h3><span class="what">Family, friends, strangers and peculiar personalities.</span></a>
+    <a class="tile t4" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>Borrowed Words</h3><span class="what">Favourite lines from authors you admire.</span></a>
+    <a class="tile t5" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>Field Notes</h3><span class="what">An account of being here: memories and everyday life.</span></a>
+    <a class="tile t6" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>The Mind’s Attic</h3><span class="tag">No particular order. No particular point.</span><span class="what">Unfinished ideas and wonderfully unnecessary reflections.</span></a>
+    <a class="tile t7" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>The Bigger Picture</h3><span class="tag">Trying to make sense of things that may never make sense.</span><span class="what">Essays on life, society and the human condition.</span></a>
+    <a class="tile t8" href="#index"><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><h3>The Art of Becoming</h3><span class="what">Self-awareness, discipline and growing into a better human.</span></a>
+  </div>
+</div></section>
+
+<div class="thought" id="about"><div class="wrap">
+  <small>A thought to take with you</small>
+  <blockquote id="q">Perhaps growing older is simply learning that the world owes us nothing, and yet we owe ourselves a little kindness.</blockquote>
+  <div class="row"><button class="btn ghost" id="copy" type="button">Copy thought</button><button class="btn ghost" id="next" type="button">Another thought</button></div>
+  <div class="toast" id="toast" role="status"></div>
+</div></div>
+
+<section class="close" id="contact"><div class="wrap">
+  <div class="grid">
+    <div><h2>Life is happening. We might as well write some of it down.</h2><p>Come back whenever you have a little time to think. New writing arrives when it is ready, never on a schedule.</p></div>
+    <div>
+      <form class="sub-form" id="f" novalidate><input id="em" type="email" placeholder="Your email address" aria-label="Email address" autocomplete="email"><button class="btn" type="submit">Subscribe</button></form>
+      <div class="fine" id="msg" role="status"></div>
+    </div>
+  </div>
+  <footer><span>© 2026 ordinary existence.</span><nav aria-label="Footer"><a href="#contact">Instagram</a><a href="#contact">Contact</a><a href="#contact">Subscribe</a></nav></footer>
+</div></section>
+</main>
+
+<script>
+(function(){
+var T=["Perhaps growing older is simply learning that the world owes us nothing, and yet we owe ourselves a little kindness.","Some days are only a window and a cup of tea. That, too, is a life.","We are all somebody else’s ordinary character."],i=0,q=document.getElementById("q"),t=document.getElementById("toast");
+function say(m){t.textContent=m;setTimeout(function(){t.textContent=""},2400)}
+document.getElementById("next").onclick=function(){i=(i+1)%T.length;q.style.opacity=0;setTimeout(function(){q.textContent=T[i];q.style.opacity=1},250)};
+document.getElementById("copy").onclick=function(){var s="“"+q.textContent+"” — ordinary existence.";
+ try{navigator.clipboard.writeText(s).then(function(){say("Copied to clipboard.")},function(){say("Select the text to copy it.")})}catch(e){say("Select the text to copy it.")}};
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var v=document.getElementById("em").value.trim(),m=document.getElementById("msg");
+ m.textContent=/^\S+@\S+\.\S+$/.test(v)?"Thank you. You’re on the list.":"Please enter a valid email address."};
+})();
+</script>
+</body>
+</html>
