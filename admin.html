@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — ordinary existence.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=EB+Garamond:wght@400&family=Inter:wght@300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">ordinary existence.</a>
+  <nav aria-label="Main">
+    <a href="index.html">View site</a>
+    <a href="index.html#journal">The Journal</a>
+    <a href="index.html#index">The Index</a>
+    <button class="tl" id="signout-btn" type="button" hidden>Sign out</button>
+  </nav>
+</div></header>
+
+<main class="admin-wrap fade">
+  <section id="auth-view" class="panel auth-box" style="border-top:var(--line)">
+    <span class="ui">Journal administration</span>
+    <h1 style="margin:8px 0 14px">Sign in to publish</h1>
+    <p style="margin-bottom:24px">Enter a GitHub fine-grained token with read &amp; write access to <code>sanojvenu/ordinary-existence</code>. Your token stays only in your browser.</p>
+    <div id="auth-status" class="status-msg err" hidden></div>
+    <form id="auth-form">
+      <div class="field">
+        <label for="token-input">GitHub Personal Access Token</label>
+        <input id="token-input" type="password" autocomplete="current-password" placeholder="github_pat_..." required>
+      </div>
+      <label class="check-row">
+        <input id="remember-token" type="checkbox">
+        <span>Remember token on this device</span>
+      </label>
+      <button class="btn" id="login-btn" type="submit">Continue to editor</button>
+    </form>
+
+    <details class="guide">
+      <summary>How to create your Admin Token (takes ~1 minute)</summary>
+      <ol>
+        <li>Open <a class="tl" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a> while signed in as <strong>sanojvenu</strong>.</li>
+        <li>Give it a name (e.g. <em>ordinary-existence-admin</em>) and pick an expiration.</li>
+        <li>Under <strong>Repository access</strong>, select <strong>Only select repositories</strong> and choose <strong>ordinary-existence</strong>.</li>
+        <li>Under <strong>Permissions → Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+        <li>Click <strong>Generate token</strong>, copy it, and paste it above.</li>
+      </ol>
+    </details>
+  </section>
+
+  <div id="studio-view" hidden>
+    <div class="head" style="margin-bottom:24px">
+      <div>
+        <span class="ui">Journal administration</span>
+        <h1>Manage posts</h1>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost" id="refresh-btn" type="button">Refresh</button>
+        <a class="btn ghost" href="index.html">Open live homepage</a>
+      </div>
+    </div>
+
+    <div id="studio-status" class="status-msg" hidden></div>
+
+    <div class="admin-grid">
+      <section class="panel" style="border-top:var(--line)">
+        <div class="head" style="margin-bottom:22px">
+          <h2 id="form-heading">New post</h2>
+          <button class="tl" id="cancel-edit-btn" type="button" hidden>Cancel edit</button>
+        </div>
+        <form id="post-form">
+          <input id="edit-id" type="hidden">
+          <div class="field">
+            <label for="post-title">Title</label>
+            <input id="post-title" type="text" placeholder="e.g. The quiet hour before the rain" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="post-section">Index section</label>
+              <select id="post-section" required></select>
+            </div>
+            <div class="field">
+              <label for="post-date">Date</label>
+              <input id="post-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="post-type">Type / read time</label>
+              <input id="post-type" type="text" placeholder="Auto (e.g. 4 min read or Poem)">
+            </div>
+          </div>
+          <div class="field">
+            <label for="post-excerpt">Short excerpt (shown on featured card)</label>
+            <input id="post-excerpt" type="text" placeholder="One or two sentences introducing the piece (optional)">
+          </div>
+          <div class="field">
+            <label for="post-body">Story / writing (separate paragraphs with a blank line; start a line with &gt; for a quote)</label>
+            <textarea id="post-body" placeholder="Write your story, poem, or note here..." required></textarea>
+          </div>
+          <label class="check-row">
+            <input id="post-featured" type="checkbox">
+            <span>Feature this post at the top of the homepage</span>
+          </label>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <button class="btn" id="save-btn" type="submit">Publish post</button>
+            <button class="btn ghost" id="reset-form-btn" type="button">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" style="border-top:var(--line)">
+        <div class="head" style="margin-bottom:18px">
+          <h2>Published posts</h2>
+          <span class="ui" id="post-count">0 posts</span>
+        </div>
+        <div id="admin-posts-list"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap ui">
+  <span>© 2026 ordinary existence.</span>
+  <span>Updates commit directly to <code>posts.json</code> in <code>sanojvenu/ordinary-existence</code>.</span>
+</div></footer>
+
+<script src="assets/posts.js"></script>
+<script>
+(function(){
+  var P=window.OrdinaryPosts;
+  var TOKEN_KEY="oe_admin_github_token";
+  var API_URL="https://api.github.com/repos/"+P.REPO_OWNER+"/"+P.REPO_NAME+"/contents/"+P.POSTS_PATH;
+
+  var authView=document.getElementById("auth-view"),
+      studioView=document.getElementById("studio-view"),
+      signoutBtn=document.getElementById("signout-btn"),
+      authStatus=document.getElementById("auth-status"),
+      studioStatus=document.getElementById("studio-status"),
+      tokenInput=document.getElementById("token-input"),
+      rememberChk=document.getElementById("remember-token"),
+      loginBtn=document.getElementById("login-btn"),
+      postForm=document.getElementById("post-form"),
+      editIdInput=document.getElementById("edit-id"),
+      titleInput=document.getElementById("post-title"),
+      sectionSelect=document.getElementById("post-section"),
+      dateInput=document.getElementById("post-date"),
+      typeInput=document.getElementById("post-type"),
+      excerptInput=document.getElementById("post-excerpt"),
+      bodyInput=document.getElementById("post-body"),
+      featuredChk=document.getElementById("post-featured"),
+      formHeading=document.getElementById("form-heading"),
+      saveBtn=document.getElementById("save-btn"),
+      cancelEditBtn=document.getElementById("cancel-edit-btn"),
+      postsListEl=document.getElementById("admin-posts-list"),
+      postCountEl=document.getElementById("post-count");
+
+  var activeToken="", posts=[], pendingDeleteId=null, isBusy=false;
+
+  sectionSelect.innerHTML=P.SECTIONS.map(function(s){
+    return '<option value="'+P.escapeHtml(s.name)+'">'+P.escapeHtml(s.name)+'</option>';
+  }).join("");
+
+  function todayIso(){
+    var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+    return y+"-"+m+"-"+day;
+  }
+
+  function showAuthError(msg){
+    authStatus.textContent=msg;
+    authStatus.hidden=!msg;
+  }
+
+  function showStatus(msg, isErr){
+    studioStatus.textContent=msg;
+    studioStatus.className="status-msg"+(isErr?" err":"");
+    studioStatus.hidden=!msg;
+  }
+
+  function getStoredToken(){
+    return sessionStorage.getItem(TOKEN_KEY)||localStorage.getItem(TOKEN_KEY)||"";
+  }
+
+  function storeToken(tok, persist){
+    sessionStorage.setItem(TOKEN_KEY, tok);
+    if(persist){localStorage.setItem(TOKEN_KEY, tok)}else{localStorage.removeItem(TOKEN_KEY)}
+  }
+
+  function clearStoredToken(){
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
+  function ghHeaders(tok){
+    return {
+      "Authorization":"Bearer "+tok,
+      "Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28",
+      "Content-Type":"application/json"
+    };
+  }
+
+  function fetchRepoPosts(tok){
+    return fetch(API_URL+"?ref=main&_="+Date.now(), {
+      cache:"no-store",
+      headers:ghHeaders(tok)
+    }).then(function(res){
+      if(res.status===401||res.status===403){throw new Error("Token was rejected or lacks Contents permission on ordinary-existence.")}
+      if(!res.ok){throw new Error("GitHub API error ("+res.status+")")}
+      return res.json();
+    }).then(function(data){
+      var json=JSON.parse(P.decodeBase64Utf8(data.content));
+      return {sha:data.sha, posts:P.sortPosts(Array.isArray(json.posts)?json.posts:[])};
+    });
+  }
+
+  function commitPosts(nextPosts, message){
+    var sorted=P.sortPosts(nextPosts);
+    return fetchRepoPosts(activeToken).then(function(latest){
+      var payloadText=JSON.stringify({posts:sorted}, null, 2)+"\n";
+      return fetch(API_URL, {
+        method:"PUT",
+        headers:ghHeaders(activeToken),
+        body:JSON.stringify({
+          message:message,
+          content:P.encodeBase64Utf8(payloadText),
+          sha:latest.sha,
+          branch:"main"
+        })
+      });
+    }).then(function(res){
+      if(!res.ok){
+        return res.json().catch(function(){return {}}).then(function(err){
+          throw new Error(err.message||("Failed to commit ("+res.status+")"));
+        });
+      }
+      return res.json();
+    }).then(function(){
+      posts=sorted;
+      renderList();
+    });
+  }
+
+  function resetForm(){
+    editIdInput.value="";
+    titleInput.value="";
+    sectionSelect.selectedIndex=1;
+    dateInput.value=todayIso();
+    typeInput.value="";
+    excerptInput.value="";
+    bodyInput.value="";
+    featuredChk.checked=false;
+    formHeading.textContent="New post";
+    saveBtn.textContent="Publish post";
+    cancelEditBtn.hidden=true;
+  }
+
+  function startEdit(post){
+    editIdInput.value=post.id;
+    titleInput.value=post.title||"";
+    sectionSelect.value=post.section||P.SECTIONS[0].name;
+    dateInput.value=post.date||todayIso();
+    typeInput.value=post.type||"";
+    excerptInput.value=post.excerpt||"";
+    bodyInput.value=post.body||"";
+    featuredChk.checked=Boolean(post.featured);
+    formHeading.textContent="Edit post";
+    saveBtn.textContent="Save changes";
+    cancelEditBtn.hidden=false;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function makeUniqueSlug(base, excludeId){
+    var slug=P.slugify(base), candidate=slug, n=2;
+    while(posts.some(function(p){return p.id!==excludeId&&(p.slug===candidate||p.id===candidate)})){
+      candidate=slug+"-"+n;
+      n++;
+    }
+    return candidate;
+  }
+
+  function deriveExcerpt(body){
+    var first=String(body||"").replace(/\r\n/g,"\n").split(/\n{2,}/)[0]||"";
+    first=first.replace(/^>\s?/gm,"").replace(/\s+/g," ").trim();
+    return first.length>170?first.slice(0,167).trim()+"…":first;
+  }
+
+  function renderList(){
+    postCountEl.textContent=posts.length+" "+(posts.length===1?"post":"posts");
+    if(!posts.length){
+      postsListEl.innerHTML='<p class="ui" style="padding:20px 0">No posts yet. Write your first entry on the left.</p>';
+      return;
+    }
+    postsListEl.innerHTML=posts.map(function(post){
+      var isDel=pendingDeleteId===post.id;
+      var meta=[post.section, post.dateLabel||P.formatDateLabel(post.date), post.type].filter(Boolean).join(" · ");
+      return '<div class="admin-post" data-id="'+P.escapeHtml(post.id)+'">'
+        +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+        +(post.featured?'<span class="badge">Featured</span>':'')
+        +'<span class="ui">'+P.escapeHtml(meta)+'</span>'
+        +'</div>'
+        +'<h3>'+P.escapeHtml(post.title)+'</h3>'
+        +'<div class="admin-actions">'
+        +'<button class="tl" type="button" data-action="edit">Edit</button>'
+        +(post.featured?'':'<button class="tl" type="button" data-action="feature">Make featured</button>')
+        +'<a class="tl" href="post.html?slug='+encodeURIComponent(post.slug)+'" target="_blank" rel="noopener">View</a>'
+        +(isDel
+          ?'<button class="btn danger" type="button" data-action="confirm-delete">Confirm delete</button><button class="tl" type="button" data-action="cancel-delete">Cancel</button>'
+          :'<button class="tl" type="button" data-action="delete" style="color:#7a1c1c;border-color:#d8b4b4">Delete</button>')
+        +'</div>'
+        +'</div>';
+    }).join("");
+  }
+
+  function setBusy(busy){
+    isBusy=busy;
+    saveBtn.disabled=busy;
+    document.getElementById("refresh-btn").disabled=busy;
+  }
+
+  function enterStudio(tok, persist){
+    loginBtn.disabled=true;
+    showAuthError("");
+    fetchRepoPosts(tok).then(function(res){
+      activeToken=tok;
+      storeToken(tok, persist);
+      posts=res.posts;
+      authView.hidden=true;
+      studioView.hidden=false;
+      signoutBtn.hidden=false;
+      resetForm();
+      renderList();
+      showStatus("",false);
+    }).catch(function(err){
+      clearStoredToken();
+      showAuthError(err.message||"Could not sign in.");
+    }).finally(function(){
+      loginBtn.disabled=false;
+    });
+  }
+
+  document.getElementById("auth-form").onsubmit=function(e){
+    e.preventDefault();
+    var tok=tokenInput.value.trim();
+    if(!tok)return;
+    enterStudio(tok, rememberChk.checked);
+  };
+
+  signoutBtn.onclick=function(){
+    clearStoredToken();
+    activeToken="";
+    posts=[];
+    tokenInput.value="";
+    studioView.hidden=true;
+    signoutBtn.hidden=true;
+    authView.hidden=false;
+    showAuthError("");
+  };
+
+  document.getElementById("refresh-btn").onclick=function(){
+    if(isBusy)return;
+    setBusy(true);
+    showStatus("Refreshing from GitHub…",false);
+    fetchRepoPosts(activeToken).then(function(res){
+      posts=res.posts;
+      renderList();
+      showStatus("Synced latest posts from GitHub.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  cancelEditBtn.onclick=resetForm;
+  document.getElementById("reset-form-btn").onclick=resetForm;
+
+  postForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var editId=editIdInput.value.trim();
+    var title=titleInput.value.trim();
+    var body=bodyInput.value.trim();
+    var date=dateInput.value||todayIso();
+    var section=sectionSelect.value;
+    var type=typeInput.value.trim()||P.estimateReadTime(body);
+    var excerpt=excerptInput.value.trim()||deriveExcerpt(body);
+    var makeFeatured=featuredChk.checked;
+
+    if(!title||!body){
+      showStatus("Please provide both a title and writing content.",true);
+      return;
+    }
+
+    var existing=editId?posts.find(function(p){return p.id===editId}):null;
+    var slug=existing?existing.slug:makeUniqueSlug(title,"");
+    var id=existing?existing.id:slug;
+
+    var entry={
+      id:id,
+      slug:slug,
+      title:title,
+      section:section,
+      type:type,
+      date:date,
+      dateLabel:P.formatDateLabel(date),
+      featured:makeFeatured,
+      excerpt:excerpt,
+      caption:existing&&existing.caption?existing.caption:"Placeholder for your photograph.",
+      body:body
+    };
+
+    var next=posts.filter(function(p){return p.id!==id}).map(function(p){
+      return makeFeatured?Object.assign({},p,{featured:false}):p;
+    });
+    next.unshift(entry);
+    if(!next.some(function(p){return p.featured})&&next.length){
+      next[0]=Object.assign({},next[0],{featured:true});
+    }
+
+    setBusy(true);
+    showStatus("Committing changes to GitHub…",false);
+    var msg=(existing?"Update post: ":"Add post: ")+title;
+    commitPosts(next, msg).then(function(){
+      resetForm();
+      showStatus("Published to GitHub. Your live site will update in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  postsListEl.addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-action]");
+    if(!btn||isBusy)return;
+    var row=btn.closest(".admin-post");
+    if(!row)return;
+    var id=row.getAttribute("data-id");
+    var action=btn.getAttribute("data-action");
+    var target=posts.find(function(p){return p.id===id});
+    if(!target)return;
+
+    if(action==="edit"){
+      pendingDeleteId=null;
+      startEdit(target);
+      renderList();
+    }else if(action==="delete"){
+      pendingDeleteId=id;
+      renderList();
+    }else if(action==="cancel-delete"){
+      pendingDeleteId=null;
+      renderList();
+    }else if(action==="confirm-delete"){
+      pendingDeleteId=null;
+      var next=posts.filter(function(p){return p.id!==id});
+      if(next.length&&!next.some(function(p){return p.featured})){
+        next[0]=Object.assign({},next[0],{featured:true});
+      }
+      setBusy(true);
+      showStatus("Deleting post on GitHub…",false);
+      commitPosts(next, "Delete post: "+target.title).then(function(){
+        if(editIdInput.value===id){resetForm()}
+        showStatus("Deleted “"+target.title+"”. Live site updates in ~30–60 seconds.",false);
+      }).catch(function(err){
+        showStatus(err.message,true);
+      }).finally(function(){
+        setBusy(false);
+      });
+    }else if(action==="feature"){
+      var updated=posts.map(function(p){
+        return Object.assign({},p,{featured:p.id===id});
+      });
+      setBusy(true);
+      showStatus("Updating featured post…",false);
+      commitPosts(updated, "Feature post: "+target.title).then(function(){
+        showStatus("Featured “"+target.title+"”. Live site updates in ~30–60 seconds.",false);
+      }).catch(function(err){
+        showStatus(err.message,true);
+      }).finally(function(){
+        setBusy(false);
+      });
+    }
+  });
+
+  var saved=getStoredToken();
+  if(saved){
+    rememberChk.checked=Boolean(localStorage.getItem(TOKEN_KEY));
+    enterStudio(saved, rememberChk.checked);
+  }
+})();
+</script>
+</body>
+</html>

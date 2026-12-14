@@ -1,0 +1,163 @@
+(function (global) {
+  "use strict";
+
+  var REPO_OWNER = "sanojvenu";
+  var REPO_NAME = "ordinary-existence";
+  var POSTS_PATH = "posts.json";
+
+  var SECTIONS = [
+    {
+      name: "The Unsaid",
+      quote: "The things that found their way into words.",
+      what: "Poems, fragments and unfinished feelings"
+    },
+    {
+      name: "Little Epiphanies",
+      quote: "Small stories. Larger meanings.",
+      what: "Short stories and small discoveries"
+    },
+    {
+      name: "The Cast of Ordinary Days",
+      quote: "A collection of people who make life interesting.",
+      what: "Family, friends and strangers"
+    },
+    {
+      name: "Borrowed Words",
+      quote: "Some words are written by others, but somehow belong to us.",
+      what: "Favourite lines from authors"
+    },
+    {
+      name: "Field Notes",
+      quote: "An account of being here.",
+      what: "Memories and everyday life"
+    },
+    {
+      name: "The Mind’s Attic",
+      quote: "No particular order. No particular point.",
+      what: "Unfinished thoughts and reflections"
+    },
+    {
+      name: "The Bigger Picture",
+      quote: "Trying to make sense of things that may never make sense.",
+      what: "Essays on life and society"
+    },
+    {
+      name: "The Art of Becoming",
+      quote: "The lifelong business of becoming a better human.",
+      what: "Self-awareness and growth"
+    }
+  ];
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function slugify(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "post-" + Date.now();
+  }
+
+  function formatDateLabel(isoDate) {
+    if (!isoDate) return "";
+    var parts = String(isoDate).split("-");
+    if (parts.length !== 3) return isoDate;
+    var y = Number(parts[0]);
+    var m = Number(parts[1]) - 1;
+    var d = Number(parts[2]);
+    var dt = new Date(Date.UTC(y, m, d));
+    if (isNaN(dt.getTime())) return isoDate;
+    return dt.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC"
+    });
+  }
+
+  function estimateReadTime(body) {
+    var words = String(body || "").trim().split(/\s+/).filter(Boolean).length;
+    var mins = Math.max(1, Math.round(words / 180));
+    return mins + " min read";
+  }
+
+  function sortPosts(posts) {
+    return (posts || []).slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
+  }
+
+  function loadPosts() {
+    return fetch(POSTS_PATH, { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Could not load posts (" + res.status + ")");
+        return res.json();
+      })
+      .then(function (data) {
+        return sortPosts(Array.isArray(data.posts) ? data.posts : []);
+      });
+  }
+
+  function renderStoryBody(bodyText) {
+    var blocks = String(bodyText || "")
+      .replace(/\r\n/g, "\n")
+      .trim()
+      .split(/\n{2,}/);
+    return blocks
+      .filter(function (b) { return b.trim().length > 0; })
+      .map(function (block) {
+        var trimmed = block.trim();
+        if (trimmed.indexOf("> ") === 0) {
+          var quoteText = trimmed
+            .split("\n")
+            .map(function (line) { return line.replace(/^>\s?/, ""); })
+            .join("\n");
+          return "<blockquote>" + escapeHtml(quoteText) + "</blockquote>";
+        }
+        return "<p>" + escapeHtml(trimmed) + "</p>";
+      })
+      .join("\n");
+  }
+
+  function encodeBase64Utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
+
+  function decodeBase64Utf8(base64) {
+    var bin = atob(String(base64 || "").replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  global.OrdinaryPosts = {
+    REPO_OWNER: REPO_OWNER,
+    REPO_NAME: REPO_NAME,
+    POSTS_PATH: POSTS_PATH,
+    SECTIONS: SECTIONS,
+    escapeHtml: escapeHtml,
+    slugify: slugify,
+    formatDateLabel: formatDateLabel,
+    estimateReadTime: estimateReadTime,
+    sortPosts: sortPosts,
+    loadPosts: loadPosts,
+    renderStoryBody: renderStoryBody,
+    encodeBase64Utf8: encodeBase64Utf8,
+    decodeBase64Utf8: decodeBase64Utf8
+  };
+})(window);

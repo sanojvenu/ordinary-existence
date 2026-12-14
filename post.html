@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ordinary existence. — story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=EB+Garamond:wght@400&family=Inter:wght@300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs></svg>
+
+<header><div class="wrap">
+  <a class="logo" href="index.html">ordinary existence.</a>
+  <nav aria-label="Main"><a href="index.html#journal">The Journal</a><a href="index.html#index">The Index</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+
+<main>
+  <article class="article-wrap fade" id="article-root">
+    <p class="ui">Loading…</p>
+  </article>
+</main>
+
+<footer><div class="wrap ui">
+  <span>© 2026 ordinary existence.</span>
+  <span class="footer-links"><span>Notes on being human.</span><a href="admin.html">Admin</a></span>
+</div></footer>
+
+<script src="assets/posts.js"></script>
+<script>
+(function(){
+  var P=window.OrdinaryPosts, root=document.getElementById("article-root");
+  var slug=new URLSearchParams(window.location.search).get("slug")||"";
+
+  function renderMissing(){
+    document.title="Story not found — ordinary existence.";
+    root.innerHTML='<h1>This page could not be found.</h1>'
+      +'<p style="margin:20px 0 32px">The story you are looking for may have been moved or removed.</p>'
+      +'<a class="tl" href="index.html#journal">Return to the journal</a>';
+  }
+
+  P.loadPosts().then(function(posts){
+    var post=posts.find(function(p){return p.slug===slug||p.id===slug});
+    if(!post){renderMissing();return}
+
+    document.title=post.title+" — ordinary existence.";
+    var meta=[post.dateLabel||P.formatDateLabel(post.date), post.type].filter(Boolean).join(" · ");
+    var sectionUrl="index.html?section="+encodeURIComponent(post.section)+"#journal";
+
+    var figureHtml="";
+    if(post.featured){
+      figureHtml='<figure class="article-figure">'
+        +'<div class="photo" role="img" aria-label="Black-and-white photograph placeholder">'
+        +'<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+        +'<rect width="400" height="300" fill="#8E8E8E"/>'
+        +'<rect x="110" y="40" width="130" height="190" fill="#161616"/>'
+        +'<rect x="118" y="48" width="55" height="174" fill="#4C4C4C"/><rect x="177" y="48" width="55" height="174" fill="#4C4C4C"/>'
+        +'<g stroke="#2A2A2A" stroke-width="2"><path d="M118 70h55M118 90h55M118 110h55M118 130h55M118 150h55M118 170h55M118 190h55M118 210h55M177 70h55M177 90h55M177 110h55M177 130h55M177 150h55M177 170h55M177 190h55M177 210h55"/></g>'
+        +'<path d="M0 212Q170 232 400 196" stroke="#DDD" stroke-width="1.5" fill="none"/>'
+        +'<path d="M130 222l34-4 3 42-37 4zM178 218l31-4 4 36-34 5z" fill="#F0F0F0"/>'
+        +'<polygon points="290,0 400,0 400,300 210,300" fill="#fff" opacity=".08"/>'
+        +'<rect width="400" height="300" filter="url(#grain)" opacity=".3" style="mix-blend-mode:multiply"/>'
+        +'</svg></div>'
+        +(post.caption?'<figcaption class="ui">'+P.escapeHtml(post.caption)+'</figcaption>':'')
+        +'</figure>';
+    }
+
+    var others=posts.filter(function(p){return p.id!==post.id}).slice(0,3);
+    var relatedHtml="";
+    if(others.length){
+      relatedHtml='<div class="list" style="margin-top:44px">'
+        +others.map(function(o){
+          return '<a href="post.html?slug='+encodeURIComponent(o.slug)+'">'
+            +'<span class="ui">'+P.escapeHtml(o.section)+'</span>'
+            +'<h3>'+P.escapeHtml(o.title)+'</h3>'
+            +'<span class="ui">'+P.escapeHtml(o.type||P.formatDateLabel(o.date))+'</span>'
+            +'</a>';
+        }).join("")
+        +'</div>';
+    }
+
+    root.innerHTML='<div class="article-meta ui">'
+      +'<a class="tl" href="'+sectionUrl+'">'+P.escapeHtml(post.section)+'</a>'
+      +(meta?'<span>'+P.escapeHtml(meta)+'</span>':'')
+      +'</div>'
+      +'<h1 class="article-title">'+P.escapeHtml(post.title)+'</h1>'
+      +figureHtml
+      +'<div class="article-body">'+P.renderStoryBody(post.body||post.excerpt||"")+'</div>'
+      +'<div class="article-foot">'
+      +'<a class="tl" href="index.html#journal">← All writing</a>'
+      +'<span class="ui">Written by Athira</span>'
+      +'</div>'
+      +relatedHtml;
+  }).catch(function(){
+    renderMissing();
+  });
+})();
+</script>
+</body>
+</html>
