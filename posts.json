@@ -1,6 +1,19 @@
 {
   "posts": [
     {
+      "id": "test",
+      "slug": "test",
+      "title": "test",
+      "section": "The Unsaid",
+      "type": "4",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "featured": true,
+      "excerpt": "test",
+      "caption": "Placeholder for your photograph.",
+      "body": "test"
+    },
+    {
       "id": "the-day-heaven-came-down-four-floors",
       "slug": "the-day-heaven-came-down-four-floors",
       "title": "The Day Heaven Came Down Four Floors",
@@ -8,7 +21,7 @@
       "type": "6 min read",
       "date": "2026-12-06",
       "dateLabel": "Dec 6, 2026",
-      "featured": true,
+      "featured": false,
       "excerpt": "It was an ordinary Tuesday, the kind that usually passes without a memory. Until, quite unexpectedly, something like grace showed up at my doorstep.",
       "caption": "Placeholder for your photograph.",
       "body": "It was an ordinary Tuesday, the kind that usually passes without a memory. The kettle had boiled twice because I forgot it the first time, and the corridor outside smelled faintly of wet concrete and someone else’s afternoon cumin.\n\nAt four o’clock, there was a gentle knock—not the brisk tap of a courier, nor the urgent rattle of a neighbour needing a spare key. When I opened the door, Mrs. Menon from the fourth floor was standing there with a steel tiffin box wrapped in an old cotton handkerchief.\n\n> Sometimes grace does not announce itself as a miracle; it arrives warm, unassuming, and carrying cardamom.\n\nShe said she had made too much payasam and could not bear the thought of eating it alone while the rain kept everyone indoors. We did not talk about anything grand. We stood by the shoe rack for ten minutes, spoke about how quickly December turns dark, and then she went back up the stairs.\n\nLater that evening, rinsing the steel bowl under cold water, I realised how rarely we recognise a turning point while it is happening. Most days are only chores and half-finished thoughts—yet every so often, something gentle climbs down four flights of stairs just to remind you that you are seen."
