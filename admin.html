@@ -95,6 +95,29 @@
             <input id="post-excerpt" type="text" placeholder="One or two sentences introducing the piece (optional)">
           </div>
           <div class="field">
+            <label>Photograph (optional — shown in original color)</label>
+            <div class="img-upload-box">
+              <div class="img-row">
+                <div class="field" style="margin-bottom:0">
+                  <label for="post-image-file">Upload from device</label>
+                  <input id="post-image-file" type="file" accept="image/*">
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label for="post-image-url">Or image URL / path</label>
+                  <input id="post-image-url" type="text" placeholder="images/photo.jpg or https://...">
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label for="post-caption">Photo caption (optional)</label>
+                <input id="post-caption" type="text" placeholder="e.g. Morning light, an ordinary Tuesday.">
+              </div>
+              <div class="img-preview-wrap" id="img-preview-wrap" hidden>
+                <img id="img-preview" alt="Selected post image preview">
+                <button class="tl" id="remove-image-btn" type="button" style="color:#7a1c1c;border-color:#d8b4b4">Remove image</button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
             <label for="post-body">Story / writing (separate paragraphs with a blank line; start a line with &gt; for a quote)</label>
             <textarea id="post-body" placeholder="Write your story, poem, or note here..." required></textarea>
           </div>
@@ -147,6 +170,12 @@
       dateInput=document.getElementById("post-date"),
       typeInput=document.getElementById("post-type"),
       excerptInput=document.getElementById("post-excerpt"),
+      imageFileInput=document.getElementById("post-image-file"),
+      imageUrlInput=document.getElementById("post-image-url"),
+      captionInput=document.getElementById("post-caption"),
+      imgPreviewWrap=document.getElementById("img-preview-wrap"),
+      imgPreview=document.getElementById("img-preview"),
+      removeImageBtn=document.getElementById("remove-image-btn"),
       bodyInput=document.getElementById("post-body"),
       featuredChk=document.getElementById("post-featured"),
       formHeading=document.getElementById("form-heading"),
@@ -155,7 +184,7 @@
       postsListEl=document.getElementById("admin-posts-list"),
       postCountEl=document.getElementById("post-count");
 
-  var activeToken="", posts=[], pendingDeleteId=null, isBusy=false;
+  var activeToken="", posts=[], pendingDeleteId=null, isBusy=false, pendingImageFile=null, previewObjectUrl="";
 
   sectionSelect.innerHTML=P.SECTIONS.map(function(s){
     return '<option value="'+P.escapeHtml(s.name)+'">'+P.escapeHtml(s.name)+'</option>';
@@ -241,6 +270,93 @@
     });
   }
 
+  function clearImagePreviewUrl(){
+    if(previewObjectUrl){
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl="";
+    }
+  }
+
+  function updateImagePreview(src){
+    var clean=src||"";
+    if(clean){
+      imgPreview.src=clean;
+      imgPreviewWrap.hidden=false;
+    }else{
+      imgPreview.removeAttribute("src");
+      imgPreviewWrap.hidden=true;
+    }
+  }
+
+  function optimizeAndReadImage(file, slug){
+    var extMatch=(file.name||"").match(/\.([a-zA-Z0-9]+)$/);
+    var rawExt=extMatch?extMatch[1].toLowerCase():"jpg";
+    var keepRaw=/^(svg|gif)$/i.test(rawExt)||file.size<=260*1024;
+    if(keepRaw){
+      return file.arrayBuffer().then(function(buf){
+        return {
+          filename:slug+"-"+Date.now().toString(36)+"."+rawExt,
+          base64:P.arrayBufferToBase64(buf)
+        };
+      });
+    }
+    return new Promise(function(resolve){
+      var objUrl=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        URL.revokeObjectURL(objUrl);
+        var maxDim=1600, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        var scale=Math.min(1, maxDim/Math.max(w,h,1));
+        var cw=Math.max(1, Math.round(w*scale)), ch=Math.max(1, Math.round(h*scale));
+        var canvas=document.createElement("canvas");
+        canvas.width=cw; canvas.height=ch;
+        var ctx=canvas.getContext("2d");
+        ctx.drawImage(img,0,0,cw,ch);
+        canvas.toBlob(function(blob){
+          if(!blob){
+            file.arrayBuffer().then(function(buf){
+              resolve({filename:slug+"-"+Date.now().toString(36)+"."+rawExt, base64:P.arrayBufferToBase64(buf)});
+            });
+            return;
+          }
+          blob.arrayBuffer().then(function(buf){
+            resolve({filename:slug+"-"+Date.now().toString(36)+".jpg", base64:P.arrayBufferToBase64(buf)});
+          });
+        },"image/jpeg",0.86);
+      };
+      img.onerror=function(){
+        URL.revokeObjectURL(objUrl);
+        file.arrayBuffer().then(function(buf){
+          resolve({filename:slug+"-"+Date.now().toString(36)+"."+rawExt, base64:P.arrayBufferToBase64(buf)});
+        });
+      };
+      img.src=objUrl;
+    });
+  }
+
+  function uploadImageToGitHub(file, slug){
+    return optimizeAndReadImage(file, slug).then(function(prepared){
+      var path="images/"+prepared.filename;
+      var url="https://api.github.com/repos/"+P.REPO_OWNER+"/"+P.REPO_NAME+"/contents/"+path;
+      return fetch(url,{
+        method:"PUT",
+        headers:ghHeaders(activeToken),
+        body:JSON.stringify({
+          message:"Upload image: "+prepared.filename,
+          content:prepared.base64,
+          branch:"main"
+        })
+      }).then(function(res){
+        if(!res.ok){
+          return res.json().catch(function(){return {}}).then(function(err){
+            throw new Error(err.message||("Image upload failed ("+res.status+")"));
+          });
+        }
+        return path;
+      });
+    });
+  }
+
   function resetForm(){
     editIdInput.value="";
     titleInput.value="";
@@ -248,6 +364,12 @@
     dateInput.value=todayIso();
     typeInput.value="";
     excerptInput.value="";
+    imageFileInput.value="";
+    imageUrlInput.value="";
+    captionInput.value="";
+    pendingImageFile=null;
+    clearImagePreviewUrl();
+    updateImagePreview("");
     bodyInput.value="";
     featuredChk.checked=false;
     formHeading.textContent="New post";
@@ -262,6 +384,12 @@
     dateInput.value=post.date||todayIso();
     typeInput.value=post.type||"";
     excerptInput.value=post.excerpt||"";
+    imageFileInput.value="";
+    imageUrlInput.value=post.image||"";
+    captionInput.value=post.caption||"";
+    pendingImageFile=null;
+    clearImagePreviewUrl();
+    updateImagePreview(P.sanitizeImageSrc(post.image));
     bodyInput.value=post.body||"";
     featuredChk.checked=Boolean(post.featured);
     formHeading.textContent="Edit post";
@@ -297,6 +425,7 @@
       return '<div class="admin-post" data-id="'+P.escapeHtml(post.id)+'">'
         +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
         +(post.featured?'<span class="badge">Featured</span>':'')
+        +(P.sanitizeImageSrc(post.image)?'<span class="badge">Photo</span>':'')
         +'<span class="ui">'+P.escapeHtml(meta)+'</span>'
         +'</div>'
         +'<h3>'+P.escapeHtml(post.title)+'</h3>'
@@ -372,6 +501,34 @@
     });
   };
 
+  imageFileInput.onchange=function(){
+    var file=imageFileInput.files&&imageFileInput.files[0];
+    clearImagePreviewUrl();
+    if(!file){
+      pendingImageFile=null;
+      updateImagePreview(P.sanitizeImageSrc(imageUrlInput.value));
+      return;
+    }
+    pendingImageFile=file;
+    previewObjectUrl=URL.createObjectURL(file);
+    updateImagePreview(previewObjectUrl);
+  };
+
+  imageUrlInput.oninput=function(){
+    pendingImageFile=null;
+    imageFileInput.value="";
+    clearImagePreviewUrl();
+    updateImagePreview(P.sanitizeImageSrc(imageUrlInput.value));
+  };
+
+  removeImageBtn.onclick=function(){
+    pendingImageFile=null;
+    imageFileInput.value="";
+    imageUrlInput.value="";
+    clearImagePreviewUrl();
+    updateImagePreview("");
+  };
+
   cancelEditBtn.onclick=resetForm;
   document.getElementById("reset-form-btn").onclick=resetForm;
 
@@ -385,6 +542,8 @@
     var section=sectionSelect.value;
     var type=typeInput.value.trim()||P.estimateReadTime(body);
     var excerpt=excerptInput.value.trim()||deriveExcerpt(body);
+    var caption=captionInput.value.trim();
+    var manualImg=P.sanitizeImageSrc(imageUrlInput.value);
     var makeFeatured=featuredChk.checked;
 
     if(!title||!body){
@@ -396,32 +555,39 @@
     var slug=existing?existing.slug:makeUniqueSlug(title,"");
     var id=existing?existing.id:slug;
 
-    var entry={
-      id:id,
-      slug:slug,
-      title:title,
-      section:section,
-      type:type,
-      date:date,
-      dateLabel:P.formatDateLabel(date),
-      featured:makeFeatured,
-      excerpt:excerpt,
-      caption:existing&&existing.caption?existing.caption:"Placeholder for your photograph.",
-      body:body
-    };
-
-    var next=posts.filter(function(p){return p.id!==id}).map(function(p){
-      return makeFeatured?Object.assign({},p,{featured:false}):p;
-    });
-    next.unshift(entry);
-    if(!next.some(function(p){return p.featured})&&next.length){
-      next[0]=Object.assign({},next[0],{featured:true});
-    }
-
     setBusy(true);
-    showStatus("Committing changes to GitHub…",false);
-    var msg=(existing?"Update post: ":"Add post: ")+title;
-    commitPosts(next, msg).then(function(){
+    var imageStep=pendingImageFile
+      ?(showStatus("Uploading photograph to GitHub…",false), uploadImageToGitHub(pendingImageFile, slug))
+      :Promise.resolve(manualImg);
+
+    imageStep.then(function(finalImage){
+      var entry={
+        id:id,
+        slug:slug,
+        title:title,
+        section:section,
+        type:type,
+        date:date,
+        dateLabel:P.formatDateLabel(date),
+        featured:makeFeatured,
+        excerpt:excerpt,
+        image:finalImage||"",
+        caption:caption,
+        body:body
+      };
+
+      var next=posts.filter(function(p){return p.id!==id}).map(function(p){
+        return makeFeatured?Object.assign({},p,{featured:false}):p;
+      });
+      next.unshift(entry);
+      if(!next.some(function(p){return p.featured})&&next.length){
+        next[0]=Object.assign({},next[0],{featured:true});
+      }
+
+      showStatus("Committing post changes to GitHub…",false);
+      var msg=(existing?"Update post: ":"Add post: ")+title;
+      return commitPosts(next, msg);
+    }).then(function(){
       resetForm();
       showStatus("Published to GitHub. Your live site will update in ~30–60 seconds.",false);
     }).catch(function(err){

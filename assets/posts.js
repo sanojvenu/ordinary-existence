@@ -145,6 +145,49 @@
     return new TextDecoder().decode(bytes);
   }
 
+  function arrayBufferToBase64(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var chunkSize = 0x8000;
+    var parts = [];
+    for (var i = 0; i < bytes.length; i += chunkSize) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize)));
+    }
+    return btoa(parts.join(""));
+  }
+
+  function sanitizeImageSrc(src) {
+    var s = String(src || "").trim();
+    if (!s) return "";
+    if (/^(https?:\/\/|images\/|\.?\/)/i.test(s) && !/^javascript:/i.test(s)) {
+      return s;
+    }
+    return "";
+  }
+
+  var DEFAULT_FEATURE_SVG =
+    '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="400" height="300" fill="#8E8E8E"/>' +
+    '<rect x="110" y="40" width="130" height="190" fill="#161616"/>' +
+    '<rect x="118" y="48" width="55" height="174" fill="#4C4C4C"/><rect x="177" y="48" width="55" height="174" fill="#4C4C4C"/>' +
+    '<g stroke="#2A2A2A" stroke-width="2"><path d="M118 70h55M118 90h55M118 110h55M118 130h55M118 150h55M118 170h55M118 190h55M118 210h55M177 70h55M177 90h55M177 110h55M177 130h55M177 150h55M177 170h55M177 190h55M177 210h55"/></g>' +
+    '<path d="M0 212Q170 232 400 196" stroke="#DDD" stroke-width="1.5" fill="none"/>' +
+    '<path d="M130 222l34-4 3 42-37 4zM178 218l31-4 4 36-34 5z" fill="#F0F0F0"/>' +
+    '<polygon points="290,0 400,0 400,300 210,300" fill="#fff" opacity=".08"/>' +
+    '<rect width="400" height="300" filter="url(#grain)" opacity=".3" style="mix-blend-mode:multiply"/>' +
+    '</svg>';
+
+  function renderPhotoBoxHtml(post, allowPlaceholder) {
+    var imgSrc = sanitizeImageSrc(post && post.image);
+    if (imgSrc) {
+      var altText = (post.caption || post.title || "Story photograph");
+      return '<div class="photo has-img"><img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(altText) + '" loading="lazy"></div>';
+    }
+    if (allowPlaceholder) {
+      return '<div class="photo" role="img" aria-label="Black-and-white photograph placeholder: a shuttered window with washing on a line">' + DEFAULT_FEATURE_SVG + '</div>';
+    }
+    return "";
+  }
+
   global.OrdinaryPosts = {
     REPO_OWNER: REPO_OWNER,
     REPO_NAME: REPO_NAME,
@@ -158,6 +201,9 @@
     loadPosts: loadPosts,
     renderStoryBody: renderStoryBody,
     encodeBase64Utf8: encodeBase64Utf8,
-    decodeBase64Utf8: decodeBase64Utf8
+    decodeBase64Utf8: decodeBase64Utf8,
+    arrayBufferToBase64: arrayBufferToBase64,
+    sanitizeImageSrc: sanitizeImageSrc,
+    renderPhotoBoxHtml: renderPhotoBoxHtml
   };
 })(window);
