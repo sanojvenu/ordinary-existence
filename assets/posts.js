@@ -4,6 +4,7 @@
   var REPO_OWNER = "sanojvenu";
   var REPO_NAME = "ordinary-existence";
   var POSTS_PATH = "posts.json";
+  var DEFAULT_INDEX_HEADING = "Eight ways of looking at life";
 
   var SECTIONS = [
     {
@@ -95,15 +96,39 @@
     });
   }
 
-  function loadPosts() {
+  function normalizeSections(rawSections) {
+    if (!Array.isArray(rawSections) || !rawSections.length) {
+      return SECTIONS.map(function (s) { return Object.assign({}, s); });
+    }
+    var cleaned = rawSections
+      .filter(function (s) { return s && String(s.name || "").trim(); })
+      .map(function (s) {
+        return {
+          name: String(s.name).trim(),
+          quote: String(s.quote || "").trim(),
+          what: String(s.what || "").trim()
+        };
+      });
+    return cleaned.length ? cleaned : SECTIONS.map(function (s) { return Object.assign({}, s); });
+  }
+
+  function loadJournalData() {
     return fetch(POSTS_PATH, { cache: "no-cache" })
       .then(function (res) {
-        if (!res.ok) throw new Error("Could not load posts (" + res.status + ")");
+        if (!res.ok) throw new Error("Could not load journal data (" + res.status + ")");
         return res.json();
       })
       .then(function (data) {
-        return sortPosts(Array.isArray(data.posts) ? data.posts : []);
+        return {
+          posts: sortPosts(Array.isArray(data.posts) ? data.posts : []),
+          sections: normalizeSections(data.sections),
+          indexHeading: String(data.indexHeading || "").trim() || DEFAULT_INDEX_HEADING
+        };
       });
+  }
+
+  function loadPosts() {
+    return loadJournalData().then(function (d) { return d.posts; });
   }
 
   function renderStoryBody(bodyText) {
@@ -192,12 +217,15 @@
     REPO_OWNER: REPO_OWNER,
     REPO_NAME: REPO_NAME,
     POSTS_PATH: POSTS_PATH,
+    DEFAULT_INDEX_HEADING: DEFAULT_INDEX_HEADING,
     SECTIONS: SECTIONS,
+    normalizeSections: normalizeSections,
     escapeHtml: escapeHtml,
     slugify: slugify,
     formatDateLabel: formatDateLabel,
     estimateReadTime: estimateReadTime,
     sortPosts: sortPosts,
+    loadJournalData: loadJournalData,
     loadPosts: loadPosts,
     renderStoryBody: renderStoryBody,
     encodeBase64Utf8: encodeBase64Utf8,

@@ -75,7 +75,7 @@
 </div></section>
 
 <section id="index"><div class="wrap">
-  <div class="head"><h2>Eight ways of looking at life</h2><span class="ui">The Index</span></div>
+  <div class="head"><h2 id="index-heading">Eight ways of looking at life</h2><span class="ui">The Index</span></div>
   <div class="idx" id="index-grid"></div>
 </div></section>
 
@@ -108,12 +108,13 @@
 <script src="assets/posts.js"></script>
 <script>
 (function(){
-  var P=window.OrdinaryPosts, allPosts=[], activeSection=null;
+  var P=window.OrdinaryPosts, allPosts=[], allSections=P.SECTIONS, activeSection=null;
   var featuredEl=document.getElementById("featured-post"),
       listEl=document.getElementById("post-list"),
       filterBar=document.getElementById("filter-bar"),
       filterLabel=document.getElementById("filter-label"),
       headingEl=document.getElementById("journal-heading"),
+      indexHeadingEl=document.getElementById("index-heading"),
       heroCta=document.getElementById("hero-cta"),
       idxGrid=document.getElementById("index-grid");
 
@@ -122,7 +123,7 @@
   function renderIndexGrid(){
     var counts={};
     allPosts.forEach(function(p){counts[p.section]=(counts[p.section]||0)+1});
-    idxGrid.innerHTML=P.SECTIONS.map(function(s){
+    idxGrid.innerHTML=allSections.map(function(s){
       var isAct=activeSection===s.name?" active":"";
       var count=counts[s.name]||0;
       var suffix=count?(" · "+count+(count===1?" entry":" entries")):"";
@@ -209,12 +210,14 @@
   document.getElementById("all-writing-btn").onclick=function(){setSection(null,true)};
 
   var initialSection=new URLSearchParams(window.location.search).get("section");
-  if(initialSection && P.SECTIONS.some(function(s){return s.name===initialSection})){
-    activeSection=initialSection;
-  }
 
-  P.loadPosts().then(function(posts){
-    allPosts=posts;
+  P.loadJournalData().then(function(data){
+    allPosts=data.posts;
+    allSections=data.sections;
+    indexHeadingEl.textContent=data.indexHeading;
+    if(initialSection && allSections.some(function(s){return s.name===initialSection})){
+      activeSection=initialSection;
+    }
     renderIndexGrid();
     renderJournal();
   }).catch(function(){

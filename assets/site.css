@@ -127,6 +127,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 .img-preview-wrap{display:grid;gap:10px;justify-items:start}
 .img-preview-wrap img{max-width:100%;max-height:240px;object-fit:contain;border:var(--line);background:var(--white);display:block}
 .img-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.admin-tabs{display:flex;gap:12px;margin-bottom:24px;border-bottom:var(--line);padding-bottom:14px;flex-wrap:wrap}
+.admin-tab{font:300 .9rem/1.3 var(--ui);color:var(--grey);background:transparent;border:var(--line);padding:9px 18px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.admin-tab:hover{color:var(--black);border-color:var(--black)}
+.admin-tab.active{background:var(--black);color:var(--white);border-color:var(--black)}
+.heading-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.heading-row .field{flex:1;min-width:220px;margin-bottom:0}
 details.guide{margin-top:22px;border-top:var(--line);padding-top:16px}
 details.guide summary{cursor:pointer;font:300 .88rem/1.5 var(--ui);color:var(--black)}
 details.guide ol{margin:12px 0 0;padding-left:20px;font:300 .88rem/1.7 var(--ui);color:var(--char)}

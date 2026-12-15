@@ -51,10 +51,10 @@
   </section>
 
   <div id="studio-view" hidden>
-    <div class="head" style="margin-bottom:24px">
+    <div class="head" style="margin-bottom:20px">
       <div>
         <span class="ui">Journal administration</span>
-        <h1>Manage posts</h1>
+        <h1>Manage journal</h1>
       </div>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <button class="btn ghost" id="refresh-btn" type="button">Refresh</button>
@@ -62,9 +62,14 @@
       </div>
     </div>
 
+    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+      <button class="admin-tab active" id="tab-posts-btn" type="button" role="tab" aria-selected="true">Posts</button>
+      <button class="admin-tab" id="tab-sections-btn" type="button" role="tab" aria-selected="false">Index sections</button>
+    </div>
+
     <div id="studio-status" class="status-msg" hidden></div>
 
-    <div class="admin-grid">
+    <div class="admin-grid" id="posts-tab-panel">
       <section class="panel" style="border-top:var(--line)">
         <div class="head" style="margin-bottom:22px">
           <h2 id="form-heading">New post</h2>
@@ -140,6 +145,57 @@
         <div id="admin-posts-list"></div>
       </section>
     </div>
+
+    <div id="sections-tab-panel" hidden>
+      <section class="panel" style="border-top:var(--line)">
+        <div class="head" style="margin-bottom:16px">
+          <h2>Index section heading</h2>
+        </div>
+        <form id="heading-form" class="heading-row">
+          <div class="field">
+            <label for="index-heading-input">Heading shown above the Index grid</label>
+            <input id="index-heading-input" type="text" placeholder="Eight ways of looking at life" required>
+          </div>
+          <button class="btn" id="save-heading-btn" type="submit">Save heading</button>
+        </form>
+      </section>
+
+      <div class="admin-grid">
+        <section class="panel" style="border-top:var(--line)">
+          <div class="head" style="margin-bottom:22px">
+            <h2 id="section-form-heading">New section</h2>
+            <button class="tl" id="cancel-section-edit-btn" type="button" hidden>Cancel edit</button>
+          </div>
+          <form id="section-form">
+            <input id="section-edit-index" type="hidden">
+            <div class="field">
+              <label for="section-name-input">Section title</label>
+              <input id="section-name-input" type="text" placeholder="e.g. The Unsaid" required>
+            </div>
+            <div class="field">
+              <label for="section-quote-input">Short quote / line</label>
+              <input id="section-quote-input" type="text" placeholder="e.g. The things that found their way into words.">
+            </div>
+            <div class="field">
+              <label for="section-what-input">Subtitle / description</label>
+              <input id="section-what-input" type="text" placeholder="e.g. Poems, fragments and unfinished feelings">
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+              <button class="btn" id="save-section-btn" type="submit">Add section</button>
+              <button class="btn ghost" id="reset-section-btn" type="button">Clear</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" style="border-top:var(--line)">
+          <div class="head" style="margin-bottom:18px">
+            <h2>Index cards</h2>
+            <span class="ui" id="section-count">0 sections</span>
+          </div>
+          <div id="admin-sections-list"></div>
+        </section>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -182,13 +238,40 @@
       saveBtn=document.getElementById("save-btn"),
       cancelEditBtn=document.getElementById("cancel-edit-btn"),
       postsListEl=document.getElementById("admin-posts-list"),
-      postCountEl=document.getElementById("post-count");
+      postCountEl=document.getElementById("post-count"),
+      tabPostsBtn=document.getElementById("tab-posts-btn"),
+      tabSectionsBtn=document.getElementById("tab-sections-btn"),
+      postsTabPanel=document.getElementById("posts-tab-panel"),
+      sectionsTabPanel=document.getElementById("sections-tab-panel"),
+      headingForm=document.getElementById("heading-form"),
+      indexHeadingInput=document.getElementById("index-heading-input"),
+      saveHeadingBtn=document.getElementById("save-heading-btn"),
+      sectionForm=document.getElementById("section-form"),
+      sectionFormHeading=document.getElementById("section-form-heading"),
+      sectionEditIdxInput=document.getElementById("section-edit-index"),
+      sectionNameInput=document.getElementById("section-name-input"),
+      sectionQuoteInput=document.getElementById("section-quote-input"),
+      sectionWhatInput=document.getElementById("section-what-input"),
+      saveSectionBtn=document.getElementById("save-section-btn"),
+      cancelSectionEditBtn=document.getElementById("cancel-section-edit-btn"),
+      resetSectionBtn=document.getElementById("reset-section-btn"),
+      sectionsListEl=document.getElementById("admin-sections-list"),
+      sectionCountEl=document.getElementById("section-count");
 
-  var activeToken="", posts=[], pendingDeleteId=null, isBusy=false, pendingImageFile=null, previewObjectUrl="";
+  var activeToken="", posts=[], sections=P.SECTIONS.slice(), indexHeading=P.DEFAULT_INDEX_HEADING, pendingDeleteId=null, pendingDeleteSectionIdx=null, isBusy=false, pendingImageFile=null, previewObjectUrl="";
 
-  sectionSelect.innerHTML=P.SECTIONS.map(function(s){
-    return '<option value="'+P.escapeHtml(s.name)+'">'+P.escapeHtml(s.name)+'</option>';
-  }).join("");
+  function renderSectionSelect(preserveValue){
+    var current=preserveValue!==undefined?preserveValue:sectionSelect.value;
+    var options=sections.map(function(s){
+      return '<option value="'+P.escapeHtml(s.name)+'">'+P.escapeHtml(s.name)+'</option>';
+    });
+    if(current && !sections.some(function(s){return s.name===current})){
+      options.unshift('<option value="'+P.escapeHtml(current)+'">'+P.escapeHtml(current)+'</option>');
+    }
+    sectionSelect.innerHTML=options.join("");
+    if(current){sectionSelect.value=current}
+  }
+  renderSectionSelect();
 
   function todayIso(){
     var d=new Date(), y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
@@ -239,14 +322,25 @@
       return res.json();
     }).then(function(data){
       var json=JSON.parse(P.decodeBase64Utf8(data.content));
-      return {sha:data.sha, posts:P.sortPosts(Array.isArray(json.posts)?json.posts:[])};
+      return {
+        sha:data.sha,
+        posts:P.sortPosts(Array.isArray(json.posts)?json.posts:[]),
+        sections:P.normalizeSections(json.sections),
+        indexHeading:String(json.indexHeading||"").trim()||P.DEFAULT_INDEX_HEADING
+      };
     });
   }
 
-  function commitPosts(nextPosts, message){
+  function commitJournalData(nextPosts, nextSections, nextHeading, message){
     var sorted=P.sortPosts(nextPosts);
+    var cleanSections=P.normalizeSections(nextSections);
+    var cleanHeading=String(nextHeading||"").trim()||P.DEFAULT_INDEX_HEADING;
     return fetchRepoPosts(activeToken).then(function(latest){
-      var payloadText=JSON.stringify({posts:sorted}, null, 2)+"\n";
+      var payloadText=JSON.stringify({
+        indexHeading:cleanHeading,
+        sections:cleanSections,
+        posts:sorted
+      }, null, 2)+"\n";
       return fetch(API_URL, {
         method:"PUT",
         headers:ghHeaders(activeToken),
@@ -266,8 +360,16 @@
       return res.json();
     }).then(function(){
       posts=sorted;
+      sections=cleanSections;
+      indexHeading=cleanHeading;
+      renderSectionSelect();
       renderList();
+      renderSectionsList();
     });
+  }
+
+  function commitPosts(nextPosts, message){
+    return commitJournalData(nextPosts, sections, indexHeading, message);
   }
 
   function clearImagePreviewUrl(){
@@ -360,7 +462,7 @@
   function resetForm(){
     editIdInput.value="";
     titleInput.value="";
-    sectionSelect.selectedIndex=1;
+    renderSectionSelect(sections[0]?sections[0].name:"");
     dateInput.value=todayIso();
     typeInput.value="";
     excerptInput.value="";
@@ -380,7 +482,7 @@
   function startEdit(post){
     editIdInput.value=post.id;
     titleInput.value=post.title||"";
-    sectionSelect.value=post.section||P.SECTIONS[0].name;
+    renderSectionSelect(post.section||(sections[0]&&sections[0].name)||"");
     dateInput.value=post.date||todayIso();
     typeInput.value=post.type||"";
     excerptInput.value=post.excerpt||"";
@@ -444,8 +546,74 @@
   function setBusy(busy){
     isBusy=busy;
     saveBtn.disabled=busy;
+    saveHeadingBtn.disabled=busy;
+    saveSectionBtn.disabled=busy;
     document.getElementById("refresh-btn").disabled=busy;
   }
+
+  function resetSectionForm(){
+    sectionEditIdxInput.value="";
+    sectionNameInput.value="";
+    sectionQuoteInput.value="";
+    sectionWhatInput.value="";
+    sectionFormHeading.textContent="New section";
+    saveSectionBtn.textContent="Add section";
+    cancelSectionEditBtn.hidden=true;
+  }
+
+  function startSectionEdit(idx){
+    var sec=sections[idx];
+    if(!sec)return;
+    sectionEditIdxInput.value=String(idx);
+    sectionNameInput.value=sec.name||"";
+    sectionQuoteInput.value=sec.quote||"";
+    sectionWhatInput.value=sec.what||"";
+    sectionFormHeading.textContent="Edit section";
+    saveSectionBtn.textContent="Save section";
+    cancelSectionEditBtn.hidden=false;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function renderSectionsList(){
+    indexHeadingInput.value=indexHeading;
+    sectionCountEl.textContent=sections.length+" "+(sections.length===1?"section":"sections");
+    var counts={};
+    posts.forEach(function(p){counts[p.section]=(counts[p.section]||0)+1});
+    sectionsListEl.innerHTML=sections.map(function(sec, idx){
+      var count=counts[sec.name]||0;
+      var isDel=pendingDeleteSectionIdx===idx;
+      var countLabel=count+" "+(count===1?"post":"posts");
+      return '<div class="admin-post" data-idx="'+idx+'">'
+        +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+        +'<span class="badge">'+P.escapeHtml(countLabel)+'</span>'
+        +(sec.what?'<span class="ui">'+P.escapeHtml(sec.what)+'</span>':'')
+        +'</div>'
+        +'<h3>'+P.escapeHtml(sec.name)+'</h3>'
+        +(sec.quote?'<p style="font-size:1rem;color:var(--char)">'+P.escapeHtml(sec.quote)+'</p>':'')
+        +'<div class="admin-actions">'
+        +'<button class="tl" type="button" data-sec-action="edit">Edit</button>'
+        +(idx>0?'<button class="tl" type="button" data-sec-action="up">Move up</button>':'')
+        +(idx<sections.length-1?'<button class="tl" type="button" data-sec-action="down">Move down</button>':'')
+        +(isDel
+          ?'<button class="btn danger" type="button" data-sec-action="confirm-delete">Confirm delete</button><button class="tl" type="button" data-sec-action="cancel-delete">Cancel</button>'
+          :'<button class="tl" type="button" data-sec-action="delete" style="color:#7a1c1c;border-color:#d8b4b4">Delete</button>')
+        +'</div>'
+        +'</div>';
+    }).join("");
+  }
+
+  function switchTab(tab){
+    var isPosts=tab==="posts";
+    postsTabPanel.hidden=!isPosts;
+    sectionsTabPanel.hidden=isPosts;
+    tabPostsBtn.classList.toggle("active",isPosts);
+    tabSectionsBtn.classList.toggle("active",!isPosts);
+    tabPostsBtn.setAttribute("aria-selected",String(isPosts));
+    tabSectionsBtn.setAttribute("aria-selected",String(!isPosts));
+  }
+
+  tabPostsBtn.onclick=function(){switchTab("posts")};
+  tabSectionsBtn.onclick=function(){switchTab("sections")};
 
   function enterStudio(tok, persist){
     loginBtn.disabled=true;
@@ -454,11 +622,15 @@
       activeToken=tok;
       storeToken(tok, persist);
       posts=res.posts;
+      sections=res.sections;
+      indexHeading=res.indexHeading;
       authView.hidden=true;
       studioView.hidden=false;
       signoutBtn.hidden=false;
       resetForm();
+      resetSectionForm();
       renderList();
+      renderSectionsList();
       showStatus("",false);
     }).catch(function(err){
       clearStoredToken();
@@ -492,8 +664,12 @@
     showStatus("Refreshing from GitHub…",false);
     fetchRepoPosts(activeToken).then(function(res){
       posts=res.posts;
+      sections=res.sections;
+      indexHeading=res.indexHeading;
+      renderSectionSelect();
       renderList();
-      showStatus("Synced latest posts from GitHub.",false);
+      renderSectionsList();
+      showStatus("Synced latest posts and sections from GitHub.",false);
     }).catch(function(err){
       showStatus(err.message,true);
     }).finally(function(){
@@ -641,6 +817,137 @@
       showStatus("Updating featured post…",false);
       commitPosts(updated, "Feature post: "+target.title).then(function(){
         showStatus("Featured “"+target.title+"”. Live site updates in ~30–60 seconds.",false);
+      }).catch(function(err){
+        showStatus(err.message,true);
+      }).finally(function(){
+        setBusy(false);
+      });
+    }
+  });
+
+  headingForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var nextHeading=indexHeadingInput.value.trim();
+    if(!nextHeading){
+      showStatus("Please enter a heading for the Index section.",true);
+      return;
+    }
+    setBusy(true);
+    showStatus("Saving Index heading to GitHub…",false);
+    commitJournalData(posts, sections, nextHeading, "Update Index heading").then(function(){
+      showStatus("Saved Index heading. Live site updates in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  cancelSectionEditBtn.onclick=resetSectionForm;
+  resetSectionBtn.onclick=resetSectionForm;
+
+  sectionForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var name=sectionNameInput.value.trim();
+    var quote=sectionQuoteInput.value.trim();
+    var what=sectionWhatInput.value.trim();
+    if(!name){
+      showStatus("Please provide a section title.",true);
+      return;
+    }
+    var editIdxRaw=sectionEditIdxInput.value.trim();
+    var isEditing=editIdxRaw!=="";
+    var editIdx=isEditing?Number(editIdxRaw):-1;
+    var dup=sections.some(function(s, i){return i!==editIdx&&s.name.toLowerCase()===name.toLowerCase()});
+    if(dup){
+      showStatus("A section named “"+name+"” already exists.",true);
+      return;
+    }
+
+    var nextSections=sections.map(function(s){return Object.assign({},s)});
+    var nextPosts=posts.map(function(p){return Object.assign({},p)});
+    var msg="";
+    if(isEditing&&nextSections[editIdx]){
+      var oldName=nextSections[editIdx].name;
+      nextSections[editIdx]={name:name, quote:quote, what:what};
+      if(oldName!==name){
+        nextPosts=nextPosts.map(function(p){
+          return p.section===oldName?Object.assign({},p,{section:name}):p;
+        });
+      }
+      msg="Update section: "+name;
+    }else{
+      nextSections.push({name:name, quote:quote, what:what});
+      msg="Add section: "+name;
+    }
+
+    setBusy(true);
+    showStatus("Saving section changes to GitHub…",false);
+    commitJournalData(nextPosts, nextSections, indexHeading, msg).then(function(){
+      resetSectionForm();
+      showStatus("Saved sections to GitHub. Live site updates in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  sectionsListEl.addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-sec-action]");
+    if(!btn||isBusy)return;
+    var row=btn.closest(".admin-post");
+    if(!row)return;
+    var idx=Number(row.getAttribute("data-idx"));
+    var action=btn.getAttribute("data-sec-action");
+    var sec=sections[idx];
+    if(!sec)return;
+
+    if(action==="edit"){
+      pendingDeleteSectionIdx=null;
+      startSectionEdit(idx);
+      renderSectionsList();
+    }else if(action==="delete"){
+      var usedCount=posts.filter(function(p){return p.section===sec.name}).length;
+      if(sections.length<=1){
+        showStatus("At least one Index section must remain.",true);
+        return;
+      }
+      if(usedCount>0){
+        showStatus("Cannot delete “"+sec.name+"” while "+usedCount+" "+(usedCount===1?"post uses":"posts use")+" it. Reassign or delete those posts first.",true);
+        return;
+      }
+      pendingDeleteSectionIdx=idx;
+      renderSectionsList();
+    }else if(action==="cancel-delete"){
+      pendingDeleteSectionIdx=null;
+      renderSectionsList();
+    }else if(action==="confirm-delete"){
+      pendingDeleteSectionIdx=null;
+      var remaining=sections.filter(function(_, i){return i!==idx});
+      setBusy(true);
+      showStatus("Deleting section on GitHub…",false);
+      commitJournalData(posts, remaining, indexHeading, "Delete section: "+sec.name).then(function(){
+        if(sectionEditIdxInput.value===String(idx)){resetSectionForm()}
+        showStatus("Deleted section “"+sec.name+"”. Live site updates in ~30–60 seconds.",false);
+      }).catch(function(err){
+        showStatus(err.message,true);
+      }).finally(function(){
+        setBusy(false);
+      });
+    }else if(action==="up"||action==="down"){
+      var swapIdx=action==="up"?idx-1:idx+1;
+      if(swapIdx<0||swapIdx>=sections.length)return;
+      var reordered=sections.slice();
+      var tmp=reordered[idx];
+      reordered[idx]=reordered[swapIdx];
+      reordered[swapIdx]=tmp;
+      setBusy(true);
+      showStatus("Reordering sections on GitHub…",false);
+      commitJournalData(posts, reordered, indexHeading, "Reorder section: "+sec.name).then(function(){
+        showStatus("Updated section order. Live site updates in ~30–60 seconds.",false);
       }).catch(function(err){
         showStatus(err.message,true);
       }).finally(function(){
