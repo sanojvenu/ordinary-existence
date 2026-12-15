@@ -1,5 +1,12 @@
 {
   "indexHeading": "Eight ways of looking at life",
+  "hero": {
+    "headline": "A journal of people, passing thoughts, ordinary days and the *extraordinary things hidden inside them.*",
+    "subtitle": "Notes on being human, making sense of life, and occasionally making a mess of both.",
+    "ctaText": "Read the latest story",
+    "image": "",
+    "caption": "Morning light, an ordinary Tuesday."
+  },
   "sections": [
     {
       "name": "The Unsaid",
@@ -22,16 +29,25 @@
       "what": "Favourite lines from authors"
     },
     {
-      "name": "Field Notes",
-      "quote": "An account of being here.",
-      "what": "Memories and everyday life"
-    },
-    {
       "name": "The Art of Becoming",
       "quote": "The lifelong business of becoming a better human.",
       "what": "Self-awareness and growth"
     }
   ],
+  "thoughtLabel": "A thought to take with you",
+  "thoughts": [
+    "Perhaps growing older is simply learning that the world owes us nothing, and yet we owe ourselves a little kindness.",
+    "Some days are only a window and a cup of tea. That, too, is a life.",
+    "We are all somebody else’s ordinary character."
+  ],
+  "contact": {
+    "heading": "Life is happening. We might as well write some of it down.",
+    "body": "Come back whenever you have a little time to think. If something here stayed with you, I would be glad to hear it.",
+    "authorLabel": "Written by",
+    "author": "Athira",
+    "emailLabel": "Write to me",
+    "email": "st.elephantstories@gmail.com"
+  },
   "posts": [
     {
       "id": "the-day-heaven-came-down-four-floors",
