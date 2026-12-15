@@ -1,4 +1,42 @@
 {
+  "indexHeading": "Eight ways of looking at life",
+  "sections": [
+    {
+      "name": "The Unsaid",
+      "quote": "The things that found their way into words.",
+      "what": "Poems, fragments and unfinished feelings"
+    },
+    {
+      "name": "Little Epiphanies",
+      "quote": "Small stories. Larger meanings.",
+      "what": "Short stories and small discoveries"
+    },
+    {
+      "name": "The Cast of Ordinary Days",
+      "quote": "A collection of people who make life interesting.",
+      "what": "Family, friends and strangers"
+    },
+    {
+      "name": "Borrowed Words",
+      "quote": "Some words are written by others, but somehow belong to us.",
+      "what": "Favourite lines from authors"
+    },
+    {
+      "name": "Field Notes",
+      "quote": "An account of being here.",
+      "what": "Memories and everyday life"
+    },
+    {
+      "name": "The Bigger Picture",
+      "quote": "Trying to make sense of things that may never make sense.",
+      "what": "Essays on life and society"
+    },
+    {
+      "name": "The Art of Becoming",
+      "quote": "The lifelong business of becoming a better human.",
+      "what": "Self-awareness and growth"
+    }
+  ],
   "posts": [
     {
       "id": "the-day-heaven-came-down-four-floors",
