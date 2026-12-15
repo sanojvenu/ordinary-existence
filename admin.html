@@ -66,6 +66,7 @@
       <button class="admin-tab active" id="tab-posts-btn" type="button" role="tab" aria-selected="true">Posts</button>
       <button class="admin-tab" id="tab-sections-btn" type="button" role="tab" aria-selected="false">Index sections</button>
       <button class="admin-tab" id="tab-hero-btn" type="button" role="tab" aria-selected="false">Homepage hero</button>
+      <button class="admin-tab" id="tab-about-btn" type="button" role="tab" aria-selected="false">Thoughts &amp; Contact</button>
     </div>
 
     <div id="studio-status" class="status-msg" hidden></div>
@@ -244,6 +245,87 @@
         </form>
       </section>
     </div>
+
+    <div id="about-tab-panel" hidden>
+      <section class="panel" style="border-top:var(--line)">
+        <div class="head" style="margin-bottom:16px">
+          <h2>Thought section label</h2>
+        </div>
+        <form id="thought-label-form" class="heading-row">
+          <div class="field">
+            <label for="thought-label-input">Small label above the quote</label>
+            <input id="thought-label-input" type="text" placeholder="A thought to take with you" required>
+          </div>
+          <button class="btn" id="save-thought-label-btn" type="submit">Save label</button>
+        </form>
+      </section>
+
+      <div class="admin-grid">
+        <section class="panel" style="border-top:var(--line)">
+          <div class="head" style="margin-bottom:22px">
+            <h2 id="thought-form-heading">New thought</h2>
+            <button class="tl" id="cancel-thought-edit-btn" type="button" hidden>Cancel edit</button>
+          </div>
+          <form id="thought-form">
+            <input id="thought-edit-index" type="hidden">
+            <div class="field">
+              <label for="thought-text-input">Thought / quote</label>
+              <textarea id="thought-text-input" style="min-height:120px" placeholder="Write a short thought for readers to take with them..." required></textarea>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+              <button class="btn" id="save-thought-btn" type="submit">Add thought</button>
+              <button class="btn ghost" id="reset-thought-btn" type="button">Clear</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" style="border-top:var(--line)">
+          <div class="head" style="margin-bottom:18px">
+            <h2>Saved thoughts</h2>
+            <span class="ui" id="thought-count">0 thoughts</span>
+          </div>
+          <div id="admin-thoughts-list"></div>
+        </section>
+      </div>
+
+      <section class="panel" style="border-top:var(--line);max-width:760px">
+        <div class="head" style="margin-bottom:22px">
+          <h2>Contact &amp; Author</h2>
+          <button class="tl" id="reset-contact-defaults-btn" type="button">Reset to defaults</button>
+        </div>
+        <form id="contact-form">
+          <div class="field">
+            <label for="contact-heading-input">Heading</label>
+            <input id="contact-heading-input" type="text" placeholder="Life is happening. We might as well write some of it down." required>
+          </div>
+          <div class="field">
+            <label for="contact-body-input">Description paragraph</label>
+            <textarea id="contact-body-input" style="min-height:100px" placeholder="Come back whenever you have a little time to think..."></textarea>
+          </div>
+          <div class="img-row">
+            <div class="field">
+              <label for="contact-author-label-input">Author label</label>
+              <input id="contact-author-label-input" type="text" placeholder="Written by" required>
+            </div>
+            <div class="field">
+              <label for="contact-author-input">Author name</label>
+              <input id="contact-author-input" type="text" placeholder="Athira" required>
+            </div>
+          </div>
+          <div class="img-row">
+            <div class="field">
+              <label for="contact-email-label-input">Email label</label>
+              <input id="contact-email-label-input" type="text" placeholder="Write to me" required>
+            </div>
+            <div class="field">
+              <label for="contact-email-input">Email address</label>
+              <input id="contact-email-input" type="text" placeholder="st.elephantstories@gmail.com" required>
+            </div>
+          </div>
+          <button class="btn" id="save-contact-btn" type="submit">Save contact</button>
+        </form>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -290,9 +372,32 @@
       tabPostsBtn=document.getElementById("tab-posts-btn"),
       tabSectionsBtn=document.getElementById("tab-sections-btn"),
       tabHeroBtn=document.getElementById("tab-hero-btn"),
+      tabAboutBtn=document.getElementById("tab-about-btn"),
       postsTabPanel=document.getElementById("posts-tab-panel"),
       sectionsTabPanel=document.getElementById("sections-tab-panel"),
       heroTabPanel=document.getElementById("hero-tab-panel"),
+      aboutTabPanel=document.getElementById("about-tab-panel"),
+      thoughtLabelForm=document.getElementById("thought-label-form"),
+      thoughtLabelInput=document.getElementById("thought-label-input"),
+      saveThoughtLabelBtn=document.getElementById("save-thought-label-btn"),
+      thoughtForm=document.getElementById("thought-form"),
+      thoughtFormHeading=document.getElementById("thought-form-heading"),
+      thoughtEditIdxInput=document.getElementById("thought-edit-index"),
+      thoughtTextInput=document.getElementById("thought-text-input"),
+      saveThoughtBtn=document.getElementById("save-thought-btn"),
+      cancelThoughtEditBtn=document.getElementById("cancel-thought-edit-btn"),
+      resetThoughtBtn=document.getElementById("reset-thought-btn"),
+      thoughtsListEl=document.getElementById("admin-thoughts-list"),
+      thoughtCountEl=document.getElementById("thought-count"),
+      contactForm=document.getElementById("contact-form"),
+      contactHeadingInput=document.getElementById("contact-heading-input"),
+      contactBodyInput=document.getElementById("contact-body-input"),
+      contactAuthorLabelInput=document.getElementById("contact-author-label-input"),
+      contactAuthorInput=document.getElementById("contact-author-input"),
+      contactEmailLabelInput=document.getElementById("contact-email-label-input"),
+      contactEmailInput=document.getElementById("contact-email-input"),
+      saveContactBtn=document.getElementById("save-contact-btn"),
+      resetContactDefaultsBtn=document.getElementById("reset-contact-defaults-btn"),
       heroForm=document.getElementById("hero-form"),
       heroHeadlineInput=document.getElementById("hero-headline-input"),
       heroSubtitleInput=document.getElementById("hero-subtitle-input"),
@@ -320,7 +425,7 @@
       sectionsListEl=document.getElementById("admin-sections-list"),
       sectionCountEl=document.getElementById("section-count");
 
-  var activeToken="", posts=[], sections=P.SECTIONS.slice(), indexHeading=P.DEFAULT_INDEX_HEADING, hero=Object.assign({},P.DEFAULT_HERO), pendingDeleteId=null, pendingDeleteSectionIdx=null, isBusy=false, pendingImageFile=null, previewObjectUrl="", pendingHeroFile=null, heroPreviewObjectUrl="";
+  var activeToken="", posts=[], sections=P.SECTIONS.slice(), indexHeading=P.DEFAULT_INDEX_HEADING, hero=Object.assign({},P.DEFAULT_HERO), thoughtLabel=P.DEFAULT_THOUGHT_LABEL, thoughts=P.DEFAULT_THOUGHTS.slice(), contact=Object.assign({},P.DEFAULT_CONTACT), pendingDeleteId=null, pendingDeleteSectionIdx=null, pendingDeleteThoughtIdx=null, isBusy=false, pendingImageFile=null, previewObjectUrl="", pendingHeroFile=null, heroPreviewObjectUrl="";
 
   function renderSectionSelect(preserveValue){
     var current=preserveValue!==undefined?preserveValue:sectionSelect.value;
@@ -389,21 +494,30 @@
         posts:P.sortPosts(Array.isArray(json.posts)?json.posts:[]),
         sections:P.normalizeSections(json.sections),
         indexHeading:String(json.indexHeading||"").trim()||P.DEFAULT_INDEX_HEADING,
-        hero:P.normalizeHero(json.hero)
+        hero:P.normalizeHero(json.hero),
+        thoughtLabel:String(json.thoughtLabel||"").trim()||P.DEFAULT_THOUGHT_LABEL,
+        thoughts:P.normalizeThoughts(json.thoughts),
+        contact:P.normalizeContact(json.contact)
       };
     });
   }
 
-  function commitJournalData(nextPosts, nextSections, nextHeading, message, nextHero){
-    var sorted=P.sortPosts(nextPosts);
-    var cleanSections=P.normalizeSections(nextSections);
-    var cleanHeading=String(nextHeading||"").trim()||P.DEFAULT_INDEX_HEADING;
-    var cleanHero=P.normalizeHero(nextHero!==undefined?nextHero:hero);
+  function commitState(patch, message){
+    var sorted=P.sortPosts(patch.posts!==undefined?patch.posts:posts);
+    var cleanSections=P.normalizeSections(patch.sections!==undefined?patch.sections:sections);
+    var cleanHeading=String(patch.indexHeading!==undefined?patch.indexHeading:indexHeading).trim()||P.DEFAULT_INDEX_HEADING;
+    var cleanHero=P.normalizeHero(patch.hero!==undefined?patch.hero:hero);
+    var cleanThoughtLabel=String(patch.thoughtLabel!==undefined?patch.thoughtLabel:thoughtLabel).trim()||P.DEFAULT_THOUGHT_LABEL;
+    var cleanThoughts=P.normalizeThoughts(patch.thoughts!==undefined?patch.thoughts:thoughts);
+    var cleanContact=P.normalizeContact(patch.contact!==undefined?patch.contact:contact);
     return fetchRepoPosts(activeToken).then(function(latest){
       var payloadText=JSON.stringify({
         indexHeading:cleanHeading,
         hero:cleanHero,
         sections:cleanSections,
+        thoughtLabel:cleanThoughtLabel,
+        thoughts:cleanThoughts,
+        contact:cleanContact,
         posts:sorted
       }, null, 2)+"\n";
       return fetch(API_URL, {
@@ -428,11 +542,25 @@
       sections=cleanSections;
       indexHeading=cleanHeading;
       hero=cleanHero;
+      thoughtLabel=cleanThoughtLabel;
+      thoughts=cleanThoughts;
+      contact=cleanContact;
       renderSectionSelect();
       renderList();
       renderSectionsList();
       populateHeroForm(hero);
+      renderThoughtsList();
+      populateContactForm(contact);
     });
+  }
+
+  function commitJournalData(nextPosts, nextSections, nextHeading, message, nextHero){
+    return commitState({
+      posts:nextPosts,
+      sections:nextSections,
+      indexHeading:nextHeading,
+      hero:nextHero
+    }, message);
   }
 
   function commitPosts(nextPosts, message){
@@ -616,7 +744,58 @@
     saveHeadingBtn.disabled=busy;
     saveSectionBtn.disabled=busy;
     saveHeroBtn.disabled=busy;
+    saveThoughtLabelBtn.disabled=busy;
+    saveThoughtBtn.disabled=busy;
+    saveContactBtn.disabled=busy;
     document.getElementById("refresh-btn").disabled=busy;
+  }
+
+  function resetThoughtForm(){
+    thoughtEditIdxInput.value="";
+    thoughtTextInput.value="";
+    thoughtFormHeading.textContent="New thought";
+    saveThoughtBtn.textContent="Add thought";
+    cancelThoughtEditBtn.hidden=true;
+  }
+
+  function startThoughtEdit(idx){
+    var text=thoughts[idx];
+    if(text===undefined)return;
+    thoughtEditIdxInput.value=String(idx);
+    thoughtTextInput.value=text;
+    thoughtFormHeading.textContent="Edit thought";
+    saveThoughtBtn.textContent="Save thought";
+    cancelThoughtEditBtn.hidden=false;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function renderThoughtsList(){
+    thoughtLabelInput.value=thoughtLabel;
+    thoughtCountEl.textContent=thoughts.length+" "+(thoughts.length===1?"thought":"thoughts");
+    thoughtsListEl.innerHTML=thoughts.map(function(text, idx){
+      var isDel=pendingDeleteThoughtIdx===idx;
+      return '<div class="admin-post" data-thought-idx="'+idx+'">'
+        +'<p style="font-size:1.05rem;color:var(--black)">“'+P.escapeHtml(text)+'”</p>'
+        +'<div class="admin-actions">'
+        +'<button class="tl" type="button" data-thought-action="edit">Edit</button>'
+        +(idx>0?'<button class="tl" type="button" data-thought-action="up">Move up</button>':'')
+        +(idx<thoughts.length-1?'<button class="tl" type="button" data-thought-action="down">Move down</button>':'')
+        +(isDel
+          ?'<button class="btn danger" type="button" data-thought-action="confirm-delete">Confirm delete</button><button class="tl" type="button" data-thought-action="cancel-delete">Cancel</button>'
+          :'<button class="tl" type="button" data-thought-action="delete" style="color:#7a1c1c;border-color:#d8b4b4">Delete</button>')
+        +'</div>'
+        +'</div>';
+    }).join("");
+  }
+
+  function populateContactForm(c){
+    var data=P.normalizeContact(c);
+    contactHeadingInput.value=data.heading;
+    contactBodyInput.value=data.body;
+    contactAuthorLabelInput.value=data.authorLabel;
+    contactAuthorInput.value=data.author;
+    contactEmailLabelInput.value=data.emailLabel;
+    contactEmailInput.value=data.email;
   }
 
   function clearHeroPreviewUrl(){
@@ -702,21 +881,25 @@
   }
 
   function switchTab(tab){
-    var isPosts=tab==="posts", isSections=tab==="sections", isHero=tab==="hero";
+    var isPosts=tab==="posts", isSections=tab==="sections", isHero=tab==="hero", isAbout=tab==="about";
     postsTabPanel.hidden=!isPosts;
     sectionsTabPanel.hidden=!isSections;
     heroTabPanel.hidden=!isHero;
+    aboutTabPanel.hidden=!isAbout;
     tabPostsBtn.classList.toggle("active",isPosts);
     tabSectionsBtn.classList.toggle("active",isSections);
     tabHeroBtn.classList.toggle("active",isHero);
+    tabAboutBtn.classList.toggle("active",isAbout);
     tabPostsBtn.setAttribute("aria-selected",String(isPosts));
     tabSectionsBtn.setAttribute("aria-selected",String(isSections));
     tabHeroBtn.setAttribute("aria-selected",String(isHero));
+    tabAboutBtn.setAttribute("aria-selected",String(isAbout));
   }
 
   tabPostsBtn.onclick=function(){switchTab("posts")};
   tabSectionsBtn.onclick=function(){switchTab("sections")};
   tabHeroBtn.onclick=function(){switchTab("hero")};
+  tabAboutBtn.onclick=function(){switchTab("about")};
 
   function enterStudio(tok, persist){
     loginBtn.disabled=true;
@@ -728,14 +911,20 @@
       sections=res.sections;
       indexHeading=res.indexHeading;
       hero=res.hero;
+      thoughtLabel=res.thoughtLabel;
+      thoughts=res.thoughts;
+      contact=res.contact;
       authView.hidden=true;
       studioView.hidden=false;
       signoutBtn.hidden=false;
       resetForm();
       resetSectionForm();
+      resetThoughtForm();
       populateHeroForm(hero);
+      populateContactForm(contact);
       renderList();
       renderSectionsList();
+      renderThoughtsList();
       showStatus("",false);
     }).catch(function(err){
       clearStoredToken();
@@ -772,10 +961,15 @@
       sections=res.sections;
       indexHeading=res.indexHeading;
       hero=res.hero;
+      thoughtLabel=res.thoughtLabel;
+      thoughts=res.thoughts;
+      contact=res.contact;
       renderSectionSelect();
       renderList();
       renderSectionsList();
       populateHeroForm(hero);
+      renderThoughtsList();
+      populateContactForm(contact);
       showStatus("Synced latest journal data from GitHub.",false);
     }).catch(function(err){
       showStatus(err.message,true);
@@ -1124,6 +1318,145 @@
       return commitJournalData(posts, sections, indexHeading, "Update homepage hero", nextHero);
     }).then(function(){
       showStatus("Saved homepage hero. Live site updates in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  thoughtLabelForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var nextLabel=thoughtLabelInput.value.trim();
+    if(!nextLabel){
+      showStatus("Please enter a label for the thought section.",true);
+      return;
+    }
+    setBusy(true);
+    showStatus("Saving thought label to GitHub…",false);
+    commitState({thoughtLabel:nextLabel}, "Update thought section label").then(function(){
+      showStatus("Saved thought section label. Live site updates in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  cancelThoughtEditBtn.onclick=resetThoughtForm;
+  resetThoughtBtn.onclick=resetThoughtForm;
+
+  thoughtForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var text=thoughtTextInput.value.trim();
+    if(!text){
+      showStatus("Please write a thought before saving.",true);
+      return;
+    }
+    var editIdxRaw=thoughtEditIdxInput.value.trim();
+    var isEditing=editIdxRaw!=="";
+    var editIdx=isEditing?Number(editIdxRaw):-1;
+    var nextThoughts=thoughts.slice();
+    var msg="";
+    if(isEditing&&nextThoughts[editIdx]!==undefined){
+      nextThoughts[editIdx]=text;
+      msg="Update thought";
+    }else{
+      nextThoughts.push(text);
+      msg="Add thought";
+    }
+    setBusy(true);
+    showStatus("Saving thoughts to GitHub…",false);
+    commitState({thoughts:nextThoughts}, msg).then(function(){
+      resetThoughtForm();
+      showStatus("Saved thoughts. Live site updates in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
+
+  thoughtsListEl.addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-thought-action]");
+    if(!btn||isBusy)return;
+    var row=btn.closest(".admin-post");
+    if(!row)return;
+    var idx=Number(row.getAttribute("data-thought-idx"));
+    var action=btn.getAttribute("data-thought-action");
+    if(thoughts[idx]===undefined)return;
+
+    if(action==="edit"){
+      pendingDeleteThoughtIdx=null;
+      startThoughtEdit(idx);
+      renderThoughtsList();
+    }else if(action==="delete"){
+      if(thoughts.length<=1){
+        showStatus("At least one thought must remain.",true);
+        return;
+      }
+      pendingDeleteThoughtIdx=idx;
+      renderThoughtsList();
+    }else if(action==="cancel-delete"){
+      pendingDeleteThoughtIdx=null;
+      renderThoughtsList();
+    }else if(action==="confirm-delete"){
+      pendingDeleteThoughtIdx=null;
+      var remaining=thoughts.filter(function(_, i){return i!==idx});
+      setBusy(true);
+      showStatus("Deleting thought on GitHub…",false);
+      commitState({thoughts:remaining}, "Delete thought").then(function(){
+        if(thoughtEditIdxInput.value===String(idx)){resetThoughtForm()}
+        showStatus("Deleted thought. Live site updates in ~30–60 seconds.",false);
+      }).catch(function(err){
+        showStatus(err.message,true);
+      }).finally(function(){
+        setBusy(false);
+      });
+    }else if(action==="up"||action==="down"){
+      var swapIdx=action==="up"?idx-1:idx+1;
+      if(swapIdx<0||swapIdx>=thoughts.length)return;
+      var reordered=thoughts.slice();
+      var tmp=reordered[idx];
+      reordered[idx]=reordered[swapIdx];
+      reordered[swapIdx]=tmp;
+      setBusy(true);
+      showStatus("Reordering thoughts on GitHub…",false);
+      commitState({thoughts:reordered}, "Reorder thoughts").then(function(){
+        showStatus("Updated thoughts order. Live site updates in ~30–60 seconds.",false);
+      }).catch(function(err){
+        showStatus(err.message,true);
+      }).finally(function(){
+        setBusy(false);
+      });
+    }
+  });
+
+  resetContactDefaultsBtn.onclick=function(){
+    populateContactForm(P.DEFAULT_CONTACT);
+  };
+
+  contactForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var nextContact={
+      heading:contactHeadingInput.value.trim(),
+      body:contactBodyInput.value.trim(),
+      authorLabel:contactAuthorLabelInput.value.trim(),
+      author:contactAuthorInput.value.trim(),
+      emailLabel:contactEmailLabelInput.value.trim(),
+      email:contactEmailInput.value.trim()
+    };
+    if(!nextContact.heading||!nextContact.author||!nextContact.email){
+      showStatus("Please provide a heading, author name, and email address.",true);
+      return;
+    }
+    setBusy(true);
+    showStatus("Saving contact details to GitHub…",false);
+    commitState({contact:nextContact}, "Update contact and author details").then(function(){
+      showStatus("Saved contact details. Live site updates in ~30–60 seconds.",false);
     }).catch(function(err){
       showStatus(err.message,true);
     }).finally(function(){

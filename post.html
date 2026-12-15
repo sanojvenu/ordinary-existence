@@ -42,7 +42,8 @@
       +'<a class="tl" href="index.html#journal">Return to the journal</a>';
   }
 
-  P.loadPosts().then(function(posts){
+  P.loadJournalData().then(function(data){
+    var posts=data.posts;
     var post=posts.find(function(p){return p.slug===slug||p.id===slug});
     if(!post){renderMissing();return}
 
@@ -82,7 +83,7 @@
       +'<div class="article-body">'+P.renderStoryBody(post.body||post.excerpt||"")+'</div>'
       +'<div class="article-foot">'
       +'<a class="tl" href="index.html#journal">← All writing</a>'
-      +'<span class="ui">Written by Athira</span>'
+      +'<span class="ui">'+P.escapeHtml(data.contact.authorLabel+" "+data.contact.author)+'</span>'
       +'</div>'
       +relatedHtml;
   }).catch(function(){

@@ -5,6 +5,20 @@
   var REPO_NAME = "ordinary-existence";
   var POSTS_PATH = "posts.json";
   var DEFAULT_INDEX_HEADING = "Eight ways of looking at life";
+  var DEFAULT_THOUGHT_LABEL = "A thought to take with you";
+  var DEFAULT_THOUGHTS = [
+    "Perhaps growing older is simply learning that the world owes us nothing, and yet we owe ourselves a little kindness.",
+    "Some days are only a window and a cup of tea. That, too, is a life.",
+    "We are all somebody else’s ordinary character."
+  ];
+  var DEFAULT_CONTACT = {
+    heading: "Life is happening. We might as well write some of it down.",
+    body: "Come back whenever you have a little time to think. If something here stayed with you, I would be glad to hear it.",
+    authorLabel: "Written by",
+    author: "Athira",
+    emailLabel: "Write to me",
+    email: "st.elephantstories@gmail.com"
+  };
   var DEFAULT_HERO = {
     headline: "A journal of people, passing thoughts, ordinary days and the *extraordinary things hidden inside them.*",
     subtitle: "Notes on being human, making sense of life, and occasionally making a mess of both.",
@@ -130,6 +144,28 @@
     };
   }
 
+  function normalizeThoughts(rawThoughts) {
+    if (!Array.isArray(rawThoughts) || !rawThoughts.length) {
+      return DEFAULT_THOUGHTS.slice();
+    }
+    var cleaned = rawThoughts
+      .map(function (t) { return String(t || "").trim(); })
+      .filter(Boolean);
+    return cleaned.length ? cleaned : DEFAULT_THOUGHTS.slice();
+  }
+
+  function normalizeContact(rawContact) {
+    var c = rawContact && typeof rawContact === "object" ? rawContact : {};
+    return {
+      heading: String(c.heading !== undefined ? c.heading : DEFAULT_CONTACT.heading).trim() || DEFAULT_CONTACT.heading,
+      body: String(c.body !== undefined ? c.body : DEFAULT_CONTACT.body).trim(),
+      authorLabel: String(c.authorLabel !== undefined ? c.authorLabel : DEFAULT_CONTACT.authorLabel).trim() || DEFAULT_CONTACT.authorLabel,
+      author: String(c.author !== undefined ? c.author : DEFAULT_CONTACT.author).trim() || DEFAULT_CONTACT.author,
+      emailLabel: String(c.emailLabel !== undefined ? c.emailLabel : DEFAULT_CONTACT.emailLabel).trim() || DEFAULT_CONTACT.emailLabel,
+      email: String(c.email !== undefined ? c.email : DEFAULT_CONTACT.email).trim() || DEFAULT_CONTACT.email
+    };
+  }
+
   function loadJournalData() {
     return fetch(POSTS_PATH, { cache: "no-cache" })
       .then(function (res) {
@@ -141,7 +177,10 @@
           posts: sortPosts(Array.isArray(data.posts) ? data.posts : []),
           sections: normalizeSections(data.sections),
           indexHeading: String(data.indexHeading || "").trim() || DEFAULT_INDEX_HEADING,
-          hero: normalizeHero(data.hero)
+          hero: normalizeHero(data.hero),
+          thoughtLabel: String(data.thoughtLabel || "").trim() || DEFAULT_THOUGHT_LABEL,
+          thoughts: normalizeThoughts(data.thoughts),
+          contact: normalizeContact(data.contact)
         };
       });
   }
@@ -268,10 +307,15 @@
     REPO_NAME: REPO_NAME,
     POSTS_PATH: POSTS_PATH,
     DEFAULT_INDEX_HEADING: DEFAULT_INDEX_HEADING,
+    DEFAULT_THOUGHT_LABEL: DEFAULT_THOUGHT_LABEL,
+    DEFAULT_THOUGHTS: DEFAULT_THOUGHTS,
+    DEFAULT_CONTACT: DEFAULT_CONTACT,
     DEFAULT_HERO: DEFAULT_HERO,
     SECTIONS: SECTIONS,
     normalizeSections: normalizeSections,
     normalizeHero: normalizeHero,
+    normalizeThoughts: normalizeThoughts,
+    normalizeContact: normalizeContact,
     escapeHtml: escapeHtml,
     renderInlineEm: renderInlineEm,
     slugify: slugify,

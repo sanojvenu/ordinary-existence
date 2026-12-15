@@ -82,7 +82,7 @@
 </div></section>
 
 <section class="thought" id="about"><div class="wrap">
-  <span class="ui">A thought to take with you</span>
+  <span class="ui" id="thought-label">A thought to take with you</span>
   <blockquote id="q">Perhaps growing older is simply learning that the world owes us nothing, and yet we owe ourselves a little kindness.</blockquote>
   <div class="row"><button class="tl" id="copy" type="button">Copy this thought</button><button class="tl" id="next" type="button">Another thought</button></div>
   <div class="ui note" id="note" role="status"></div>
@@ -90,14 +90,14 @@
 
 <section id="contact"><div class="wrap contact">
   <div>
-    <h2>Life is happening. We might as well write some of it down.</h2>
-    <p>Come back whenever you have a little time to think. If something here stayed with you, I would be glad to hear it.</p>
+    <h2 id="contact-heading">Life is happening. We might as well write some of it down.</h2>
+    <p id="contact-body">Come back whenever you have a little time to think. If something here stayed with you, I would be glad to hear it.</p>
   </div>
   <div class="who">
-    <span class="ui">Written by</span>
-    <h3>Athira</h3>
-    <span class="ui" style="margin-top:18px">Write to me</span>
-    <a class="mail" href="mailto:st.elephantstories@gmail.com">st.elephantstories@gmail.com</a>
+    <span class="ui" id="contact-author-label">Written by</span>
+    <h3 id="contact-author">Athira</h3>
+    <span class="ui" id="contact-email-label" style="margin-top:18px">Write to me</span>
+    <a class="mail" id="contact-email" href="mailto:st.elephantstories@gmail.com">st.elephantstories@gmail.com</a>
   </div>
 </div></section>
 </main>
@@ -224,6 +224,26 @@
     capEl.hidden=!h.caption;
   }
 
+  function renderThoughtsAndContact(data){
+    T=P.normalizeThoughts(data.thoughts);
+    i=0;
+    document.getElementById("thought-label").textContent=data.thoughtLabel||P.DEFAULT_THOUGHT_LABEL;
+    q.textContent=T[0]||"";
+    document.getElementById("next").hidden=T.length<=1;
+
+    var c=P.normalizeContact(data.contact);
+    document.getElementById("contact-heading").textContent=c.heading;
+    var cBody=document.getElementById("contact-body");
+    cBody.textContent=c.body;
+    cBody.hidden=!c.body;
+    document.getElementById("contact-author-label").textContent=c.authorLabel;
+    document.getElementById("contact-author").textContent=c.author;
+    document.getElementById("contact-email-label").textContent=c.emailLabel;
+    var cMail=document.getElementById("contact-email");
+    cMail.textContent=c.email;
+    cMail.href="mailto:"+c.email;
+  }
+
   var initialSection=new URLSearchParams(window.location.search).get("section");
 
   P.loadJournalData().then(function(data){
@@ -231,6 +251,7 @@
     allSections=data.sections;
     indexHeadingEl.textContent=data.indexHeading;
     renderHero(data.hero);
+    renderThoughtsAndContact(data);
     if(initialSection && allSections.some(function(s){return s.name===initialSection})){
       activeSection=initialSection;
     }
@@ -242,7 +263,7 @@
   });
 
   /* thought widget */
-  var T=["Perhaps growing older is simply learning that the world owes us nothing, and yet we owe ourselves a little kindness.","Some days are only a window and a cup of tea. That, too, is a life.","We are all somebody else’s ordinary character."],i=0,q=document.getElementById("q"),n=document.getElementById("note");
+  var T=P.DEFAULT_THOUGHTS.slice(),i=0,q=document.getElementById("q"),n=document.getElementById("note");
   function say(m){n.textContent=m;setTimeout(function(){n.textContent=""},2400)}
   document.getElementById("next").onclick=function(){i=(i+1)%T.length;q.style.opacity=0;setTimeout(function(){q.textContent=T[i];q.style.opacity=1},400)};
   document.getElementById("copy").onclick=function(){var s="“"+q.textContent+"” — ordinary existence.";
