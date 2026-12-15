@@ -65,6 +65,7 @@
     <div class="admin-tabs" role="tablist" aria-label="Admin sections">
       <button class="admin-tab active" id="tab-posts-btn" type="button" role="tab" aria-selected="true">Posts</button>
       <button class="admin-tab" id="tab-sections-btn" type="button" role="tab" aria-selected="false">Index sections</button>
+      <button class="admin-tab" id="tab-hero-btn" type="button" role="tab" aria-selected="false">Homepage hero</button>
     </div>
 
     <div id="studio-status" class="status-msg" hidden></div>
@@ -196,6 +197,53 @@
         </section>
       </div>
     </div>
+
+    <div id="hero-tab-panel" hidden>
+      <section class="panel" style="border-top:var(--line);max-width:760px">
+        <div class="head" style="margin-bottom:22px">
+          <h2>Homepage hero</h2>
+          <button class="tl" id="reset-hero-defaults-btn" type="button">Reset to defaults</button>
+        </div>
+        <form id="hero-form">
+          <div class="field">
+            <label for="hero-headline-input">Main headline (wrap words in *asterisks* for italics)</label>
+            <textarea id="hero-headline-input" style="min-height:92px" required></textarea>
+          </div>
+          <div class="field">
+            <label for="hero-subtitle-input">Subtitle</label>
+            <input id="hero-subtitle-input" type="text" placeholder="Short description below the headline">
+          </div>
+          <div class="field">
+            <label for="hero-cta-input">Action link label</label>
+            <input id="hero-cta-input" type="text" placeholder="Read the latest story" required>
+          </div>
+          <div class="field">
+            <label>Hero photograph (optional — leave empty to use the default window illustration)</label>
+            <div class="img-upload-box">
+              <div class="img-row">
+                <div class="field" style="margin-bottom:0">
+                  <label for="hero-image-file">Upload from device</label>
+                  <input id="hero-image-file" type="file" accept="image/*">
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label for="hero-image-url">Or image URL / path</label>
+                  <input id="hero-image-url" type="text" placeholder="images/hero.jpg or https://...">
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label for="hero-caption-input">Photo caption (optional)</label>
+                <input id="hero-caption-input" type="text" placeholder="Morning light, an ordinary Tuesday.">
+              </div>
+              <div class="img-preview-wrap" id="hero-img-preview-wrap" hidden>
+                <img id="hero-img-preview" alt="Selected hero image preview">
+                <button class="tl" id="remove-hero-image-btn" type="button" style="color:#7a1c1c;border-color:#d8b4b4">Remove image</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn" id="save-hero-btn" type="submit">Save hero</button>
+        </form>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -241,8 +289,22 @@
       postCountEl=document.getElementById("post-count"),
       tabPostsBtn=document.getElementById("tab-posts-btn"),
       tabSectionsBtn=document.getElementById("tab-sections-btn"),
+      tabHeroBtn=document.getElementById("tab-hero-btn"),
       postsTabPanel=document.getElementById("posts-tab-panel"),
       sectionsTabPanel=document.getElementById("sections-tab-panel"),
+      heroTabPanel=document.getElementById("hero-tab-panel"),
+      heroForm=document.getElementById("hero-form"),
+      heroHeadlineInput=document.getElementById("hero-headline-input"),
+      heroSubtitleInput=document.getElementById("hero-subtitle-input"),
+      heroCtaInput=document.getElementById("hero-cta-input"),
+      heroImageFileInput=document.getElementById("hero-image-file"),
+      heroImageUrlInput=document.getElementById("hero-image-url"),
+      heroCaptionInput=document.getElementById("hero-caption-input"),
+      heroImgPreviewWrap=document.getElementById("hero-img-preview-wrap"),
+      heroImgPreview=document.getElementById("hero-img-preview"),
+      removeHeroImageBtn=document.getElementById("remove-hero-image-btn"),
+      saveHeroBtn=document.getElementById("save-hero-btn"),
+      resetHeroDefaultsBtn=document.getElementById("reset-hero-defaults-btn"),
       headingForm=document.getElementById("heading-form"),
       indexHeadingInput=document.getElementById("index-heading-input"),
       saveHeadingBtn=document.getElementById("save-heading-btn"),
@@ -258,7 +320,7 @@
       sectionsListEl=document.getElementById("admin-sections-list"),
       sectionCountEl=document.getElementById("section-count");
 
-  var activeToken="", posts=[], sections=P.SECTIONS.slice(), indexHeading=P.DEFAULT_INDEX_HEADING, pendingDeleteId=null, pendingDeleteSectionIdx=null, isBusy=false, pendingImageFile=null, previewObjectUrl="";
+  var activeToken="", posts=[], sections=P.SECTIONS.slice(), indexHeading=P.DEFAULT_INDEX_HEADING, hero=Object.assign({},P.DEFAULT_HERO), pendingDeleteId=null, pendingDeleteSectionIdx=null, isBusy=false, pendingImageFile=null, previewObjectUrl="", pendingHeroFile=null, heroPreviewObjectUrl="";
 
   function renderSectionSelect(preserveValue){
     var current=preserveValue!==undefined?preserveValue:sectionSelect.value;
@@ -326,18 +388,21 @@
         sha:data.sha,
         posts:P.sortPosts(Array.isArray(json.posts)?json.posts:[]),
         sections:P.normalizeSections(json.sections),
-        indexHeading:String(json.indexHeading||"").trim()||P.DEFAULT_INDEX_HEADING
+        indexHeading:String(json.indexHeading||"").trim()||P.DEFAULT_INDEX_HEADING,
+        hero:P.normalizeHero(json.hero)
       };
     });
   }
 
-  function commitJournalData(nextPosts, nextSections, nextHeading, message){
+  function commitJournalData(nextPosts, nextSections, nextHeading, message, nextHero){
     var sorted=P.sortPosts(nextPosts);
     var cleanSections=P.normalizeSections(nextSections);
     var cleanHeading=String(nextHeading||"").trim()||P.DEFAULT_INDEX_HEADING;
+    var cleanHero=P.normalizeHero(nextHero!==undefined?nextHero:hero);
     return fetchRepoPosts(activeToken).then(function(latest){
       var payloadText=JSON.stringify({
         indexHeading:cleanHeading,
+        hero:cleanHero,
         sections:cleanSections,
         posts:sorted
       }, null, 2)+"\n";
@@ -362,9 +427,11 @@
       posts=sorted;
       sections=cleanSections;
       indexHeading=cleanHeading;
+      hero=cleanHero;
       renderSectionSelect();
       renderList();
       renderSectionsList();
+      populateHeroForm(hero);
     });
   }
 
@@ -548,7 +615,39 @@
     saveBtn.disabled=busy;
     saveHeadingBtn.disabled=busy;
     saveSectionBtn.disabled=busy;
+    saveHeroBtn.disabled=busy;
     document.getElementById("refresh-btn").disabled=busy;
+  }
+
+  function clearHeroPreviewUrl(){
+    if(heroPreviewObjectUrl){
+      URL.revokeObjectURL(heroPreviewObjectUrl);
+      heroPreviewObjectUrl="";
+    }
+  }
+
+  function updateHeroImagePreview(src){
+    var clean=src||"";
+    if(clean){
+      heroImgPreview.src=clean;
+      heroImgPreviewWrap.hidden=false;
+    }else{
+      heroImgPreview.removeAttribute("src");
+      heroImgPreviewWrap.hidden=true;
+    }
+  }
+
+  function populateHeroForm(h){
+    var data=P.normalizeHero(h);
+    heroHeadlineInput.value=data.headline;
+    heroSubtitleInput.value=data.subtitle;
+    heroCtaInput.value=data.ctaText;
+    heroImageFileInput.value="";
+    heroImageUrlInput.value=data.image||"";
+    heroCaptionInput.value=data.caption||"";
+    pendingHeroFile=null;
+    clearHeroPreviewUrl();
+    updateHeroImagePreview(P.sanitizeImageSrc(data.image));
   }
 
   function resetSectionForm(){
@@ -603,17 +702,21 @@
   }
 
   function switchTab(tab){
-    var isPosts=tab==="posts";
+    var isPosts=tab==="posts", isSections=tab==="sections", isHero=tab==="hero";
     postsTabPanel.hidden=!isPosts;
-    sectionsTabPanel.hidden=isPosts;
+    sectionsTabPanel.hidden=!isSections;
+    heroTabPanel.hidden=!isHero;
     tabPostsBtn.classList.toggle("active",isPosts);
-    tabSectionsBtn.classList.toggle("active",!isPosts);
+    tabSectionsBtn.classList.toggle("active",isSections);
+    tabHeroBtn.classList.toggle("active",isHero);
     tabPostsBtn.setAttribute("aria-selected",String(isPosts));
-    tabSectionsBtn.setAttribute("aria-selected",String(!isPosts));
+    tabSectionsBtn.setAttribute("aria-selected",String(isSections));
+    tabHeroBtn.setAttribute("aria-selected",String(isHero));
   }
 
   tabPostsBtn.onclick=function(){switchTab("posts")};
   tabSectionsBtn.onclick=function(){switchTab("sections")};
+  tabHeroBtn.onclick=function(){switchTab("hero")};
 
   function enterStudio(tok, persist){
     loginBtn.disabled=true;
@@ -624,11 +727,13 @@
       posts=res.posts;
       sections=res.sections;
       indexHeading=res.indexHeading;
+      hero=res.hero;
       authView.hidden=true;
       studioView.hidden=false;
       signoutBtn.hidden=false;
       resetForm();
       resetSectionForm();
+      populateHeroForm(hero);
       renderList();
       renderSectionsList();
       showStatus("",false);
@@ -666,10 +771,12 @@
       posts=res.posts;
       sections=res.sections;
       indexHeading=res.indexHeading;
+      hero=res.hero;
       renderSectionSelect();
       renderList();
       renderSectionsList();
-      showStatus("Synced latest posts and sections from GitHub.",false);
+      populateHeroForm(hero);
+      showStatus("Synced latest journal data from GitHub.",false);
     }).catch(function(err){
       showStatus(err.message,true);
     }).finally(function(){
@@ -955,6 +1062,74 @@
       });
     }
   });
+
+  heroImageFileInput.onchange=function(){
+    var file=heroImageFileInput.files&&heroImageFileInput.files[0];
+    clearHeroPreviewUrl();
+    if(!file){
+      pendingHeroFile=null;
+      updateHeroImagePreview(P.sanitizeImageSrc(heroImageUrlInput.value));
+      return;
+    }
+    pendingHeroFile=file;
+    heroPreviewObjectUrl=URL.createObjectURL(file);
+    updateHeroImagePreview(heroPreviewObjectUrl);
+  };
+
+  heroImageUrlInput.oninput=function(){
+    pendingHeroFile=null;
+    heroImageFileInput.value="";
+    clearHeroPreviewUrl();
+    updateHeroImagePreview(P.sanitizeImageSrc(heroImageUrlInput.value));
+  };
+
+  removeHeroImageBtn.onclick=function(){
+    pendingHeroFile=null;
+    heroImageFileInput.value="";
+    heroImageUrlInput.value="";
+    clearHeroPreviewUrl();
+    updateHeroImagePreview("");
+  };
+
+  resetHeroDefaultsBtn.onclick=function(){
+    populateHeroForm(P.DEFAULT_HERO);
+  };
+
+  heroForm.onsubmit=function(e){
+    e.preventDefault();
+    if(isBusy)return;
+    var headline=heroHeadlineInput.value.trim();
+    var subtitle=heroSubtitleInput.value.trim();
+    var ctaText=heroCtaInput.value.trim();
+    var caption=heroCaptionInput.value.trim();
+    var manualImg=P.sanitizeImageSrc(heroImageUrlInput.value);
+    if(!headline||!ctaText){
+      showStatus("Please provide both a headline and an action link label.",true);
+      return;
+    }
+    setBusy(true);
+    var imgStep=pendingHeroFile
+      ?(showStatus("Uploading hero photograph to GitHub…",false), uploadImageToGitHub(pendingHeroFile, "hero"))
+      :Promise.resolve(manualImg);
+
+    imgStep.then(function(finalImage){
+      var nextHero={
+        headline:headline,
+        subtitle:subtitle,
+        ctaText:ctaText,
+        image:finalImage||"",
+        caption:caption
+      };
+      showStatus("Saving homepage hero to GitHub…",false);
+      return commitJournalData(posts, sections, indexHeading, "Update homepage hero", nextHero);
+    }).then(function(){
+      showStatus("Saved homepage hero. Live site updates in ~30–60 seconds.",false);
+    }).catch(function(err){
+      showStatus(err.message,true);
+    }).finally(function(){
+      setBusy(false);
+    });
+  };
 
   var saved=getStoredToken();
   if(saved){

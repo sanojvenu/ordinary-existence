@@ -5,6 +5,13 @@
   var REPO_NAME = "ordinary-existence";
   var POSTS_PATH = "posts.json";
   var DEFAULT_INDEX_HEADING = "Eight ways of looking at life";
+  var DEFAULT_HERO = {
+    headline: "A journal of people, passing thoughts, ordinary days and the *extraordinary things hidden inside them.*",
+    subtitle: "Notes on being human, making sense of life, and occasionally making a mess of both.",
+    ctaText: "Read the latest story",
+    image: "",
+    caption: "Morning light, an ordinary Tuesday."
+  };
 
   var SECTIONS = [
     {
@@ -112,6 +119,17 @@
     return cleaned.length ? cleaned : SECTIONS.map(function (s) { return Object.assign({}, s); });
   }
 
+  function normalizeHero(rawHero) {
+    var h = rawHero && typeof rawHero === "object" ? rawHero : {};
+    return {
+      headline: String(h.headline !== undefined ? h.headline : DEFAULT_HERO.headline).trim() || DEFAULT_HERO.headline,
+      subtitle: String(h.subtitle !== undefined ? h.subtitle : DEFAULT_HERO.subtitle).trim(),
+      ctaText: String(h.ctaText !== undefined ? h.ctaText : DEFAULT_HERO.ctaText).trim() || DEFAULT_HERO.ctaText,
+      image: sanitizeImageSrc(h.image),
+      caption: String(h.caption !== undefined ? h.caption : DEFAULT_HERO.caption).trim()
+    };
+  }
+
   function loadJournalData() {
     return fetch(POSTS_PATH, { cache: "no-cache" })
       .then(function (res) {
@@ -122,7 +140,8 @@
         return {
           posts: sortPosts(Array.isArray(data.posts) ? data.posts : []),
           sections: normalizeSections(data.sections),
-          indexHeading: String(data.indexHeading || "").trim() || DEFAULT_INDEX_HEADING
+          indexHeading: String(data.indexHeading || "").trim() || DEFAULT_INDEX_HEADING,
+          hero: normalizeHero(data.hero)
         };
       });
   }
@@ -201,6 +220,37 @@
     '<rect width="400" height="300" filter="url(#grain)" opacity=".3" style="mix-blend-mode:multiply"/>' +
     '</svg>';
 
+  function renderInlineEm(text) {
+    return escapeHtml(text).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  }
+
+  var DEFAULT_HERO_SVG =
+    '<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="400" height="500" fill="url(#sky)"/>' +
+    '<polygon points="20,190 150,160 370,430 200,470" fill="url(#beam)" opacity=".6"/>' +
+    '<polygon points="150,140 250,120 400,330 290,370" fill="url(#beam)" opacity=".45"/>' +
+    '<rect x="220" y="60" width="160" height="230" fill="#1A1A1A"/>' +
+    '<rect x="230" y="70" width="68" height="104" fill="#EDEDED"/><rect x="304" y="70" width="68" height="104" fill="#DADADA"/>' +
+    '<rect x="230" y="180" width="68" height="100" fill="#D2D2D2"/><rect x="304" y="180" width="68" height="100" fill="#C4C4C4"/>' +
+    '<path d="M205 50c34 34 16 130 44 214-26 5-60 6-94 0 18-68 34-146 50-214z" fill="#fff" opacity=".35"/>' +
+    '<rect y="392" width="400" height="22" fill="#4A4A4A"/><rect y="414" width="400" height="86" fill="#1C1C1C"/>' +
+    '<g stroke="#333" stroke-width="2" fill="none"><path d="M300 392c-6-34-12-58-28-84M305 392c4-34 18-60 34-80M302 392c0-42 3-70-3-100"/></g>' +
+    '<g fill="#F2F2F2"><circle cx="272" cy="308" r="5"/><circle cx="339" cy="312" r="5"/><circle cx="299" cy="292" r="5"/><circle cx="286" cy="330" r="4"/><circle cx="322" cy="334" r="4"/></g>' +
+    '<path d="M276 372h46l-5 20h-36z" fill="#fff" opacity=".35"/>' +
+    '<path d="M130 366h54v28a8 8 0 0 1-8 8h-38a8 8 0 0 1-8-8z" fill="#E8E8E8"/>' +
+    '<rect x="56" y="394" width="92" height="7" fill="#9A9A9A"/><rect x="62" y="386" width="80" height="8" fill="#6A6A6A"/>' +
+    '<rect width="400" height="500" filter="url(#grain)" opacity=".28" style="mix-blend-mode:multiply"/>' +
+    '</svg>';
+
+  function renderHeroPhotoHtml(hero) {
+    var imgSrc = sanitizeImageSrc(hero && hero.image);
+    if (imgSrc) {
+      var altText = (hero && hero.caption) || "Journal homepage photograph";
+      return '<div class="photo has-img"><img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(altText) + '"></div>';
+    }
+    return '<div class="photo" role="img" aria-label="Black-and-white photograph placeholder: light falling through a window onto a table with a cup and flowers">' + DEFAULT_HERO_SVG + '</div>';
+  }
+
   function renderPhotoBoxHtml(post, allowPlaceholder) {
     var imgSrc = sanitizeImageSrc(post && post.image);
     if (imgSrc) {
@@ -218,9 +268,12 @@
     REPO_NAME: REPO_NAME,
     POSTS_PATH: POSTS_PATH,
     DEFAULT_INDEX_HEADING: DEFAULT_INDEX_HEADING,
+    DEFAULT_HERO: DEFAULT_HERO,
     SECTIONS: SECTIONS,
     normalizeSections: normalizeSections,
+    normalizeHero: normalizeHero,
     escapeHtml: escapeHtml,
+    renderInlineEm: renderInlineEm,
     slugify: slugify,
     formatDateLabel: formatDateLabel,
     estimateReadTime: estimateReadTime,
@@ -232,6 +285,7 @@
     decodeBase64Utf8: decodeBase64Utf8,
     arrayBufferToBase64: arrayBufferToBase64,
     sanitizeImageSrc: sanitizeImageSrc,
+    renderHeroPhotoHtml: renderHeroPhotoHtml,
     renderPhotoBoxHtml: renderPhotoBoxHtml
   };
 })(window);
