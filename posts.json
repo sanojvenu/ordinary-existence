@@ -58,6 +58,20 @@
   },
   "posts": [
     {
+      "id": "the-inconvenience-of-being-loved",
+      "slug": "the-inconvenience-of-being-loved",
+      "title": "The Inconvenience of Being Loved",
+      "section": "Shakespeare Got There First",
+      "type": "3 mins",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "featured": true,
+      "excerpt": "Notes from a page of White Nights The page White Nights - Fyodor Dostoevsky, 1848",
+      "image": "images/the-inconvenience-of-being-loved-mxune7mb.jpg",
+      "caption": "",
+      "body": "From the concluding section, “Morning,” translated by Constance Garnett. \n\n“But that I should bear you a grudge, Nastenka! That I should bring a dark cloud over your bright, serene happiness, that by my bitter reproaches I should bring anguish to your heart, sting it with secret remorse, and force it to beat with anguish in the moment of bliss; that I should crush one of those tender blossoms which you twined in your dark hair when you went with him to the altar… Oh, never, never! May your sky be clear, may your sweet smile be bright and untroubled, and may you be blessed for that moment of bliss and happiness which you gave to another lonely and grateful heart!”\n\nMy God, a whole moment of happiness! Is that too little for the whole of a man's life?\n\nWhy I stayed on this page . There is something almost suspicious about a man who forgives so beautifully. I read the last sentence several times. The first time, I felt sorry for him. The second time, I admired him. The third time, I began to doubt him. What if the Dreamer was not entirely unfortunate in losing Nastenka? What if, somewhere in the quieter, less respectable corners of his consciousness, he was relieved? To love someone in their absence is a remarkably convenient arrangement. They never grow old in an unpleasant manner. They never interrupt our thoughts, disappoint us over breakfast, or ask us to become someone other than the person we have comfortably been.\n\nAn absent lover demands very little housekeeping. Perhaps Nastenka, had she stayed, would have become ordinary. And perhaps ordinariness was the one thing the Dreamer could not afford. He had spent years constructing an extraordinary interior life out of an exceedingly ordinary existence. What would become of that magnificent architecture of loneliness if somebody simply came home to him every evening? I wonder if Dostoevsky, in writing those final lines, was exploring something more uncomfortable than rejection: the possibility that human beings can become so proficient at surviving without happiness that happiness itself begins to threaten their identity. The Dreamer could now preserve four nights for the remainder of his life. No fifth night would arrive to contradict them. No quarrel would diminish their tenderness. No familiarity would make their conversations less remarkable.\n\nIn losing the woman, he acquired something that reality could no longer interfere with. A perfect memory. And we, the readers, call it tragedy.\n\nThe question I am left with : Would the Dreamer have loved Nastenka with the same extraordinary tenderness had she chosen him, married him, and become an ordinary woman sitting across from him at breakfast fifteen years later? Or was her departure the very thing that made his love immortal?\n\nWe often speak of the courage it takes to love someone who cannot love us back. But I suspect there is a greater, considerably less poetic courage in allowing someone to love us, to know us, to discover our mediocrity, and to remain.\n\nPerhaps the most difficult thing about happiness is not its brevity.\nPerhaps it is the inconvenience of having to live it."
+    },
+    {
       "id": "the-inconvenience-of-being",
       "slug": "the-inconvenience-of-being",
       "title": "The Inconvenience Of Being",
@@ -79,7 +93,7 @@
       "type": "6 min read",
       "date": "2026-12-06",
       "dateLabel": "Dec 6, 2026",
-      "featured": true,
+      "featured": false,
       "excerpt": "The known gives us comfort; the unknown gives us curiosity. But the unknowable?",
       "image": "images/the-day-heaven-came-down-four-floors-mxokkaip.jpg",
       "caption": "The known gives us comfort; the unknown gives us curiosity. But the unknowable?",
